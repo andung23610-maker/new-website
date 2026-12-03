@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Flashcard — Học từ vựng như một nhà nghiên cứu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter+Variable:wght@400;500;600;700&family=JetBrains+Mono+Variable:wght@400;500;600&display=swap">
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js"></script>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar" role="navigation" aria-label="Điều hướng chính">
+            <div class="sidebar__brand">
+                <svg class="sidebar__logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                </svg>
+                <span class="sidebar__title">My Flashcard</span>
+            </div>
+            <nav class="sidebar__nav" role="tablist" aria-label="Chế độ xem">
+                <button class="nav-item active" role="tab" aria-selected="true" aria-controls="view-documents" data-view="documents">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <span class="nav-label">Tài liệu</span>
+                    <kbd class="nav-shortcut">⌘1</kbd>
+                </button>
+                <button class="nav-item" role="tab" aria-selected="false" aria-controls="view-flashcards" data-view="flashcards">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 12h12"/></svg>
+                    <span class="nav-label">Học thẻ</span>
+                    <kbd class="nav-shortcut">⌘2</kbd>
+                </button>
+                <button class="nav-item" role="tab" aria-selected="false" aria-controls="view-stats" data-view="stats">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    <span class="nav-label">Thống kê</span>
+                    <kbd class="nav-shortcut">⌘3</kbd>
+                </button>
+                <button class="nav-item" role="tab" aria-selected="false" aria-controls="view-settings" data-view="settings">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span class="nav-label">Cài đặt</span>
+                    <kbd class="nav-shortcut">⌘4</kbd>
+                </button>
+            </nav>
+            <div class="sidebar__footer">
+                <button class="theme-toggle" id="theme-toggle" aria-label="Chuyển giao diện tối/sáng" title="Chuyển giao diện (⌘⇧T)">
+                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+                <div class="sidebar__stats" id="sidebar-stats" aria-live="polite">
+                    <span class="stat-item"><span class="stat-value" id="stat-due">0</span> đến hạn</span>
+                    <span class="stat-item"><span class="stat-value" id="stat-learned">0</span> đã học</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Mobile sidebar overlay -->
+        <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+        <!-- Main Content -->
+        <main class="main-content" role="main">
+            <!-- Header -->
+            <header class="header" role="banner">
+                <div class="header__left">
+                    <button class="menu-toggle" id="menu-toggle" aria-label="Mở menu" aria-expanded="false" aria-controls="sidebar">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <h1 class="header__title" id="view-title">Tài liệu</h1>
+                </div>
+                <div class="header__right">
+                    <div class="search-box" role="search">
+                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="search" id="global-search" class="search-input" placeholder="Tìm từ, tài liệu... (⌘K)" aria-label="Tìm kiếm toàn cục">
+                        <kbd class="search-shortcut">⌘K</kbd>
+                    </div>
+                    <button class="btn btn--primary" id="new-doc-btn" aria-label="Tạo tài liệu mới (⌘N)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span>Tạo mới</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- View: Documents -->
+            <section class="view active" id="view-documents" role="tabpanel" aria-labelledby="documents-tab">
+                <div class="document-editor">
+                    <!-- Editor Panel -->
+                    <div class="editor-panel">
+                        <div class="editor-toolbar" role="toolbar" aria-label="Định dạng">
+                            <button class="toolbar-btn" data-format="bold" aria-label="In đậm (⌘B)" title="In đậm (⌘B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 4h8a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/><path d="M6 12h9a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/></svg></button>
+                            <button class="toolbar-btn" data-format="italic" aria-label="In nghiêng (⌘I)" title="In nghiêng (⌘I)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg></button>
+                            <div class="toolbar-divider" aria-hidden="true"></div>
+                            <button class="toolbar-btn" data-insert="front" aria-label="Thêm mặt trước (>>)" title="Mặt trước (>>)" style="font-family: var(--font-mono); font-weight: 600;">&gt;&gt;</button>
+                            <button class="toolbar-btn" data-insert="back" aria-label="Thêm mặt sau (<<)" title="Mặt sau (<<)" style="font-family: var(--font-mono); font-weight: 600;">&lt;&lt;</button>
+                            <div class="toolbar-divider" aria-hidden="true"></div>
+                            <button class="toolbar-btn" data-action="dict" aria-label="Tra từ điển (⌘D)" title="Tra từ điển (⌘D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/><polyline points="16 5 21 5 21 10"/><line x1="12" y1="11" x2="12" y2="19"/><path d="M21 15h-2a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 0 2-2h2"/></svg></button>
+                            <button class="toolbar-btn" data-action="tts" aria-label="Phát âm (⌘T)" title="Phát âm (⌘T)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
+                        </div>
+                        <textarea class="editor-textarea" id="editor-textarea" placeholder="Viết thẻ học ở đây...&#10;&#10;>> từ vựng&#10;<< nghĩa tiếng Việt&#10;&#10;>> ephemeral&#10;<< ngắn ngủi, nhất thời (Tính từ)&#10;&#10;Gõ >> cho mặt trước, << cho mặt sau" aria-label="Soạn thảo tài liệu" spellcheck="false"></textarea>
+                        <div class="editor-status">
+                            <span id="editor-word-count">0 thẻ</span>
+                            <span id="editor-saved" class="saved-indicator">Đã lưu</span>
+                        </div>
+                    </div>
+
+                    <!-- Preview Panel -->
+                    <div class="preview-panel">
+                        <div class="preview-header">
+                            <h2 class="preview-title">Xem trước thẻ</h2>
+                            <div class="preview-actions">
+                                <button class="btn btn--ghost" id="preview-speak" aria-label="Phát âm thẻ hiện tại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
+                                <button class="btn btn--primary" id="save-cards-btn" aria-label="Lưu thẻ vào bộ học">Lưu thẻ</button>
+                            </div>
+                        </div>
+                        <div class="preview-cards" id="preview-cards" role="list" aria-label="Danh sách thẻ xem trước">
+                            <div class="empty-state">
+                                <svg class="empty-state__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 12h12"/></svg>
+                                <h3 class="empty-state__title">Chưa có thẻ nào</h3>
+                                <p class="empty-state__desc">Viết nội dung ở khung soạn thảo bên cạnh. Dùng <kbd>&gt;&gt;</kbd> cho mặt trước, <kbd>&lt;&lt;</kbd> cho mặt sau.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- View: Flashcards (Review Queue) -->
+            <section class="view hidden" id="view-flashcards" role="tabpanel" aria-labelledby="flashcards-tab">
+                <div class="review-header">
+                    <div class="review-progress" role="status" aria-live="polite">
+                        <span id="review-current">0</span> / <span id="review-total">0</span> thẻ đến hạn
+                    </div>
+                    <div class="review-filters">
+                        <button class="filter-btn active" data-filter="due" aria-pressed="true">Đến hạn</button>
+                        <button class="filter-btn" data-filter="new" aria-pressed="false">Mới</button>
+                        <button class="filter-btn" data-filter="all" aria-pressed="false">Tất cả</button>
+                    </div>
+                </div>
+                <div class="review-card-container" id="review-card-container">
+                    <div class="review-flashcard" id="review-flashcard" role="button" tabindex="0" aria-label="Nhấn Space để lật thẻ" aria-pressed="false">
+                        <div class="review-card-face review-card-front" id="review-card-front">
+                            <div class="review-card-content">
+                                <p class="review-card-word" id="review-word">Chưa có thẻ đến hạn</p>
+                                <p class="review-card-hint" aria-hidden="true">Nhấn Space hoặc click để lật</p>
+                            </div>
+                        </div>
+                        <div class="review-card-face review-card-back" id="review-card-back" aria-hidden="true">
+                            <div class="review-card-content">
+                                <p class="review-card-meaning" id="review-meaning">Hãy thêm thẻ trong tab Tài liệu</p>
+                                <div class="review-card-meta" id="review-meta"></div>
+                                <p class="review-card-hint" aria-hidden="true">Chấm điểm để lập lịch ôn tập</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="review-actions" id="review-actions" role="group" aria-label="Chấm điểm thẻ">
+                    <button class="btn btn--danger btn--lg" data-grade="0" aria-label="Lại (1 phút) - Phím 1" title="Lại (1p) - Phím 1">
+                        <span class="btn-label">Lại</span>
+                        <span class="btn-interval">1p</span>
+                        <kbd class="btn-key">1</kbd>
+                    </button>
+                    <button class="btn btn--warning btn--lg" data-grade="1" aria-label="Khó (10 phút) - Phím 2" title="Khó (10p) - Phím 2">
+                        <span class="btn-label">Khó</span>
+                        <span class="btn-interval">10p</span>
+                        <kbd class="btn-key">2</kbd>
+                    </button>
+                    <button class="btn btn--primary btn--lg" data-grade="3" aria-label="Tốt (1 ngày) - Phím 3" title="Tốt (1ng) - Phím 3">
+                        <span class="btn-label">Tốt</span>
+                        <span class="btn-interval">1ng</span>
+                        <kbd class="btn-key">3</kbd>
+                    </button>
+                    <button class="btn btn--success btn--lg" data-grade="5" aria-label="Dễ (4 ngày) - Phím 4" title="Dễ (4ng) - Phím 4">
+                        <span class="btn-label">Dễ</span>
+                        <span class="btn-interval">4ng</span>
+                        <kbd class="btn-key">4</kbd>
+                    </button>
+                </div>
+                <div class="review-shortcuts" aria-hidden="true">
+                    <kbd>Space</kbd> lật &nbsp; <kbd>←/→</kbd> prev/next &nbsp; <kbd>1-4</kbd> chấm điểm
+                </div>
+            </section>
+
+            <!-- View: Stats -->
+            <section class="view hidden" id="view-stats" role="tabpanel" aria-labelledby="stats-tab">
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/><polyline points="16 5 21 5 21 10"/></svg></div>
+                        <div class="stat-info">
+                            <p class="stat-value" id="stat-total-cards">0</p>
+                            <p class="stat-label">Tổng thẻ</p>
+                        </div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                        <div class="stat-info">
+                            <p class="stat-value" id="stat-learned-cards">0</p>
+                            <p class="stat-label">Đã học</p>
+                        </div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+                        <div class="stat-info">
+                            <p class="stat-value" id="stat-retention">0%</p>
+                            <p class="stat-label">Tỷ lệ nhớ</p>
+                        </div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+                        <div class="stat-info">
+                            <p class="stat-value" id="stat-streak">0</p>
+                            <p class="stat-label">Chuỗi ngày</p>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="charts-row">
+                    <section class="chart-card">
+                        <h3 class="chart-title">Hoạt động 7 ngày gần đây</h3>
+                        <div class="weekly-chart" id="weekly-chart" role="img" aria-label="Biểu đồ cột ôn tập 7 ngày"></div>
+                    </section>
+                    <section class="chart-card">
+                        <h3 class="chart-title">Lịch ôn tập (Heatmap)</h3>
+                        <div class="heatmap" id="heatmap" role="img" aria-label="Heatmap năm hiện tại"></div>
+                    </section>
+                </div>
+            </section>
+
+            <!-- View: Settings -->
+            <section class="view hidden" id="view-settings" role="tabpanel" aria-labelledby="settings-tab">
+                <div class="settings-container">
+                    <section class="settings-section">
+                        <h2 class="settings-title">Giao diện</h2>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h3>Chế độ màu</h3>
+                                <p>Chọn giao diện sáng, tối hoặc theo hệ thống</p>
+                            </div>
+                            <div class="theme-options" role="radiogroup" aria-label="Chế độ màu">
+                                <label class="theme-option">
+                                    <input type="radio" name="theme" value="light" id="theme-light">
+                                    <span class="theme-option__preview light" aria-hidden="true"></span>
+                                    <span class="theme-option__label">Sáng</span>
+                                </label>
+                                <label class="theme-option">
+                                    <input type="radio" name="theme" value="dark" id="theme-dark">
+                                    <span class="theme-option__preview dark" aria-hidden="true"></span>
+                                    <span class="theme-option__label">Tối</span>
+                                </label>
+                                <label class="theme-option">
+                                    <input type="radio" name="theme" value="system" id="theme-system" checked>
+                                    <span class="theme-option__preview system" aria-hidden="true"></span>
+                                    <span class="theme-option__label">Hệ thống</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h3>Gọn thanh bên</h3>
+                                <p>Thu gọn sidebar chỉ hiển thị icon</p>
+                            </div>
+                            <label class="toggle">
+                                <input type="checkbox" id="sidebar-collapsed" role="switch">
+                                <span class="toggle__thumb"></span>
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="settings-section">
+                        <h2 class="settings-title">Học tập</h2>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h3>Giới hạn thẻ mới/ngày</h3>
+                                <p>Số thẻ mới tối đa được giới thiệu mỗi ngày</p>
+                            </div>
+                            <input type="number" id="daily-new-limit" class="input input--sm" value="20" min="1" max="100" aria-label="Giới hạn thẻ mới/ngày">
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h3>Giới hạn ôn tập/ngày</h3>
+                                <p>Số thẻ ôn tập tối đa mỗi ngày</p>
+                            </div>
+                            <input type="number" id="daily-review-limit" class="input input--sm" value="100" min="1" max="500" aria-label="Giới hạn ôn tập/ngày">
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h3>Âm thanh hoàn thành</h3>
+                                <p>Phát âm khi hoàn thành ôn tập</p>
+                            </div>
+                            <label class="toggle">
+                                <input type="checkbox" id="completion-sound" checked role="switch">
+                                <span class="toggle__thumb"></span>
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="settings-section">
+                        <h2 class="settings-title">Giọng đọc</h2>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h3>Chọn giọng</h3>
+                                <p>Giọng đọc mặc định cho phát âm</p>
+                            </div>
+                            <select id="tts-voice-select" class="input" aria-label="Chọn giọng đọc"></select>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h3>Tốc độ đọc</h3>
+                                <p>Điều chỉnh tốc độ phát âm</p>
+                            </div>
+                            <input type="range" id="tts-rate" class="input input--range" min="0.5" max="1.5" step="0.05" value="0.85" aria-label="Tốc độ đọc">
+                            <span class="range-value" id="tts-rate-value">0.85x</span>
+                        </div>
+                        <button class="btn btn--secondary" id="test-voice-btn" aria-label="Thử giọng đọc">Thử giọng</button>
+                    </section>
+
+                    <section class="settings-section">
+                        <h2 class="settings-title">Dữ liệu</h2>
+                        <div class="setting-actions">
+                            <button class="btn btn--secondary" id="export-json-btn" aria-label="Xuất dữ liệu JSON">Xuất JSON</button>
+                            <button class="btn btn--secondary" id="export-csv-btn" aria-label="Xuất dữ liệu CSV">Xuất CSV</button>
+                            <button class="btn btn--secondary" id="export-anki-btn" aria-label="Xuất bộ thẻ Anki (.apkg)">Xuất Anki</button>
+                        </div>
+                        <div class="setting-actions">
+                            <label class="btn btn--secondary" aria-label="Nhập dữ liệu JSON">
+                                <input type="file" id="import-file" accept=".json,.csv" hidden aria-label="Chọn file nhập">
+                                Nhập file
+                            </label>
+                            <button class="btn btn--danger" id="clear-data-btn" aria-label="Xóa tất cả dữ liệu">Xóa tất cả</button>
+                        </div>
+                    </section>
+
+                    <section class="settings-section">
+                        <h2 class="settings-title">Phím tắt</h2>
+                        <div class="shortcuts-list">
+                            <div class="shortcut-item"><kbd>⌘1-4</kbd><span>Chuyển tab</span></div>
+                            <div class="shortcut-item"><kbd>⌘N</kbd><span>Tạo mới</span></div>
+                            <div class="shortcut-item"><kbd>⌘K</kbd><span>Tìm kiếm</span></div>
+                            <div class="shortcut-item"><kbd>⌘S</kbd><span>Lưu</span></div>
+                            <div class="shortcut-item"><kbd>⌘D</kbd><span>Tra từ điển</span></div>
+                            <div class="shortcut-item"><kbd>⌘T</kbd><span>Phát âm</span></div>
+                            <div class="shortcut-item"><kbd>⌘⇧T</kbd><span>Chuyển theme</span></div>
+                            <div class="shortcut-item"><kbd>Space</kbd><span>Lật thẻ</span></div>
+                            <div class="shortcut-item"><kbd>1-4</kbd><span>Chấm điểm</span></div>
+                            <div class="shortcut-item"><kbd>←/→</kbd><span>Thẻ trước/sau</span></div>
+                            <div class="shortcut-item"><kbd>Esc</kbd><span>Đóng/Thoát</span></div>
+                        </div>
+                    </section>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Dictionary Autocomplete Modal -->
+    <div class="dict-modal hidden" id="dict-modal" role="dialog" aria-modal="true" aria-labelledby="dict-modal-title">
+        <div class="dict-modal__backdrop"></div>
+        <div class="dict-modal__content">
+            <header class="dict-modal__header">
+                <h2 id="dict-modal-title">Tra từ điển</h2>
+                <button class="dict-modal__close" aria-label="Đóng">&times;</button>
+            </header>
+            <div class="dict-modal__body">
+                <div class="dict-search">
+                    <input type="text" id="dict-search-input" class="input" placeholder="Nhập từ cần tra..." aria-label="Từ cần tra" autocomplete="off">
+                    <div class="dict-search-loading hidden" aria-hidden="true">🔍 Đang tìm...</div>
+                </div>
+                <div class="dict-results" id="dict-results" role="listbox" aria-label="Kết quả tra từ"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="src/main.js"></script>
+</body>
+</html>

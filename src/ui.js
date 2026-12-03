@@ -1,0 +1,715 @@
+// UI Module v2
+// All DOM rendering and UI state management
+
+import { state } from './state.js';
+import { tts } from './tts.js';
+
+// DOM element references
+let elements = {};
+
+// Initialize DOM references
+export function initUIElements() {
+  elements = {
+    // Sidebar
+    sidebar: document.getElementById('sidebar'),
+    sidebarOverlay: document.getElementById('sidebar-overlay'),
+    menuToggle: document.getElementById('menu-toggle'),
+    navItems: document.querySelectorAll('.nav-item'),
+    themeToggle: document.getElementById('theme-toggle'),
+    statDue: document.getElementById('stat-due'),
+    statLearned: document.getElementById('stat-learned'),
+
+    // Header
+    viewTitle: document.getElementById('view-title'),
+    globalSearch: document.getElementById('global-search'),
+    newDocBtn: document.getElementById('new-doc-btn'),
+
+    // View: Documents
+    viewDocuments: document.getElementById('view-documents'),
+    editorTextarea: document.getElementById('editor-textarea'),
+    editorWordCount: document.getElementById('editor-word-count'),
+    editorSaved: document.getElementById('editor-saved'),
+    previewCards: document.getElementById('preview-cards'),
+    saveCardsBtn: document.getElementById('save-cards-btn'),
+    previewSpeak: document.getElementById('preview-speak'),
+
+    // View: Flashcards
+    viewFlashcards: document.getElementById('view-flashcards'),
+    reviewCurrent: document.getElementById('review-current'),
+    reviewTotal: document.getElementById('review-total'),
+    filterBtns: document.querySelectorAll('.filter-btn'),
+    reviewCardContainer: document.getElementById('review-card-container'),
+    reviewFlashcard: document.getElementById('review-flashcard'),
+    reviewCardFront: document.getElementById('review-card-front'),
+    reviewCardBack: document.getElementById('review-card-back'),
+    reviewWord: document.getElementById('review-word'),
+    reviewMeaning: document.getElementById('review-meaning'),
+    reviewMeta: document.getElementById('review-meta'),
+    reviewActions: document.getElementById('review-actions'),
+    gradeBtns: document.querySelectorAll('[data-grade]'),
+
+    // View: Stats
+    viewStats: document.getElementById('view-stats'),
+    statTotalCards: document.getElementById('stat-total-cards'),
+    statLearnedCards: document.getElementById('stat-learned-cards'),
+    statRetention: document.getElementById('stat-retention'),
+    statStreak: document.getElementById('stat-streak'),
+    weeklyChart: document.getElementById('weekly-chart'),
+    heatmap: document.getElementById('heatmap'),
+
+    // View: Settings
+    viewSettings: document.getElementById('view-settings'),
+    themeOptions: document.querySelectorAll('input[name="theme"]'),
+    sidebarCollapsed: document.getElementById('sidebar-collapsed'),
+    dailyNewLimit: document.getElementById('daily-new-limit'),
+    dailyReviewLimit: document.getElementById('daily-review-limit'),
+    completionSound: document.getElementById('completion-sound'),
+    ttsVoiceSelect: document.getElementById('tts-voice-select'),
+    ttsRate: document.getElementById('tts-rate'),
+    ttsRateValue: document.getElementById('tts-rate-value'),
+    testVoiceBtn: document.getElementById('test-voice-btn'),
+    exportJsonBtn: document.getElementById('export-json-btn'),
+    exportCsvBtn: document.getElementById('export-csv-btn'),
+    exportAnkiBtn: document.getElementById('export-anki-btn'),
+    importFile: document.getElementById('import-file'),
+    clearDataBtn: document.getElementById('clear-data-btn'),
+
+    // Toast
+    toastContainer: document.getElementById('toast-container'),
+
+    // Dictionary Modal
+    dictModal: document.getElementById('dict-modal'),
+    dictModalClose: document.querySelector('.dict-modal__close'),
+    dictSearchInput: document.getElementById('dict-search-input'),
+    dictResults: document.getElementById('dict-results'),
+    dictSearchLoading: document.querySelector('.dict-search-loading')
+  };
+}
+
+// ----- Toast System -----
+export function showToast(message, type = 'info') {
+  const container = elements.toastContainer;
+  if (!container) return;
+
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+
+  const icons = {
+    success: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',
+    error: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+    warning: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    info: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+  };
+
+  toast.innerHTML = `${icons[type] || icons.info}<span class="toast-message">${escapeHtml(message)}</span><button class="toast-close" aria-label="Đóng">&times;</button>`;
+
+  toast.querySelector('.toast-close').addEventListener('click', () => {
+    toast.style.animation = 'toastIn 0.2s ease-out reverse';
+    setTimeout(() => toast.remove(), 200);
+  });
+
+  container.appendChild(toast);
+
+  // Auto remove
+  const duration = type === 'error' ? 5000 : 3000;
+  setTimeout(() => {
+    if (toast.parentNode) {
+      toast.style.animation = 'toastIn 0.2s ease-out reverse';
+      setTimeout(() => toast.remove(), 200);
+    }
+  }, duration);
+}
+
+// ----- Theme -----
+export function applyTheme(theme) {
+  const root = document.documentElement;
+  if (theme === 'system') {
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    root.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+  } else {
+    root.setAttribute('data-theme', theme);
+  }
+  updateThemeToggleIcon();
+}
+
+function updateThemeToggleIcon() {
+  const toggle = elements.themeToggle;
+  if (!toggle) return;
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  toggle.querySelector('.icon-sun').style.display = isDark ? 'block' : 'none';
+  toggle.querySelector('.icon-moon').style.display = isDark ? 'none' : 'block';
+}
+
+// ----- Sidebar -----
+export function toggleSidebar() {
+  const sidebar = elements.sidebar;
+  const overlay = elements.sidebarOverlay;
+  const menuToggle = elements.menuToggle;
+
+  const isOpen = sidebar.classList.toggle('open');
+  overlay.classList.toggle('visible', isOpen);
+  menuToggle?.setAttribute('aria-expanded', String(isOpen));
+}
+
+export function setSidebarCollapsed(collapsed) {
+  const shell = document.querySelector('.app-shell');
+  if (shell) shell.classList.toggle('sidebar-collapsed', collapsed);
+}
+
+export function updateSidebarStats() {
+  const stats = state.getStats();
+  if (elements.statDue) elements.statDue.textContent = state.getDueCards().length;
+  if (elements.statLearned) elements.statLearned.textContent = stats.learnedCards;
+}
+
+// ----- View Management -----
+export function showView(viewName) {
+  // Hide all views
+  document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.remove('active');
+    n.setAttribute('aria-selected', 'false');
+  });
+
+  // Show target view
+  const viewEl = document.getElementById(`view-${viewName}`);
+  const navItem = document.querySelector(`.nav-item[data-view="${viewName}"]`);
+  if (viewEl) viewEl.classList.remove('hidden');
+  if (navItem) {
+    navItem.classList.add('active');
+    navItem.setAttribute('aria-selected', 'true');
+  }
+
+  // Update title
+  const titles = {
+    documents: 'Tài liệu',
+    flashcards: 'Học thẻ',
+    stats: 'Thống kê',
+    settings: 'Cài đặt'
+  };
+  if (elements.viewTitle) elements.viewTitle.textContent = titles[viewName] || viewName;
+
+  state.setView(viewName);
+
+  // Close mobile sidebar
+  elements.sidebar?.classList.remove('open');
+  elements.sidebarOverlay?.classList.remove('visible');
+  elements.menuToggle?.setAttribute('aria-expanded', 'false');
+}
+
+// ----- Editor -----
+export function renderEditor() {
+  if (!elements.editorTextarea) return;
+  elements.editorTextarea.value = state.getEditorContent();
+  updateEditorStats();
+}
+
+function updateEditorStats() {
+  const content = state.getEditorContent();
+  const cards = parseCardsFromText(content);
+  if (elements.editorWordCount) {
+    elements.editorWordCount.textContent = `${cards.length} thẻ`;
+  }
+  if (elements.editorSaved) {
+    elements.editorSaved.textContent = state.isDirty() ? 'Chưa lưu' : 'Đã lưu';
+    elements.editorSaved.classList.toggle('dirty', state.isDirty());
+  }
+}
+
+export function bindEditorInput(handler) {
+  if (elements.editorTextarea) {
+    elements.editorTextarea.addEventListener('input', () => {
+      state.setEditorContent(elements.editorTextarea.value);
+      updateEditorStats();
+      if (handler) handler();
+    });
+  }
+}
+
+function parseCardsFromText(text) {
+  const cards = [];
+  const lines = text.split('\n');
+  let currentFront = '';
+  let currentBack = '';
+  let inFront = false;
+
+  for (const line of lines) {
+    if (line.startsWith('>>')) {
+      if (currentFront || currentBack) {
+        cards.push({ front: currentFront.trim(), back: currentBack.trim() });
+      }
+      currentFront = line.slice(2).trim();
+      currentBack = '';
+      inFront = true;
+    } else if (line.startsWith('<<')) {
+      currentBack = line.slice(2).trim();
+      inFront = false;
+    } else if (inFront) {
+      currentFront += '\n' + line;
+    } else {
+      currentBack += '\n' + line;
+    }
+  }
+  if (currentFront || currentBack) {
+    cards.push({ front: currentFront.trim(), back: currentBack.trim() });
+  }
+  return cards.filter(c => c.front || c.back);
+}
+
+export function renderPreview() {
+  if (!elements.previewCards) return;
+  const cards = parseCardsFromText(state.getEditorContent());
+
+  if (cards.length === 0) {
+    elements.previewCards.innerHTML = `
+      <div class="empty-state">
+        <svg class="empty-state__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 12h12"/></svg>
+        <h3 class="empty-state__title">Chưa có thẻ nào</h3>
+        <p class="empty-state__desc">Viết nội dung ở khung soạn thảo bên cạnh. Dùng <kbd>&gt;&gt;</kbd> cho mặt trước, <kbd>&lt;&lt;</kbd> cho mặt sau.</p>
+      </div>
+    `;
+    return;
+  }
+
+  elements.previewCards.innerHTML = cards.map((card, i) => `
+    <div class="preview-card" data-index="${i}">
+      <p class="preview-card__front">${escapeHtml(card.front)}</p>
+      <div class="preview-card__separator"></div>
+      <p class="preview-card__back">${escapeHtml(card.back)}</p>
+    </div>
+  `).join('');
+}
+
+export function bindSaveCards(handler) {
+  if (elements.saveCardsBtn) {
+    elements.saveCardsBtn.addEventListener('click', handler);
+  }
+}
+
+export function bindPreviewSpeak(handler) {
+  if (elements.previewSpeak) {
+    elements.previewSpeak.addEventListener('click', handler);
+  }
+}
+
+// Save cards from editor to vocabulary
+export function saveCardsFromEditor() {
+  const cards = parseCardsFromText(state.getEditorContent());
+  let added = 0;
+  for (const card of cards) {
+    if (card.front && card.back) {
+      state.addCard(card.front, card.back);
+      added++;
+    }
+  }
+  state.markEditorSaved();
+  renderEditor();
+  renderPreview();
+  updateSidebarStats();
+  return added;
+}
+
+// ----- Review (Flashcards) -----
+export function renderReview() {
+  const progress = state.getReviewProgress();
+  const card = progress.card;
+
+  if (elements.reviewCurrent) elements.reviewCurrent.textContent = progress.current || 0;
+  if (elements.reviewTotal) elements.reviewTotal.textContent = progress.total || 0;
+
+  if (!card) {
+    if (elements.reviewWord) elements.reviewWord.textContent = 'Chưa có thẻ đến hạn';
+    if (elements.reviewMeaning) elements.reviewMeaning.textContent = 'Hãy thêm thẻ trong tab Tài liệu';
+    if (elements.reviewMeta) elements.reviewMeta.innerHTML = '';
+    if (elements.reviewFlashcard) elements.reviewFlashcard.classList.remove('flipped');
+    if (elements.reviewCardBack) elements.reviewCardBack.setAttribute('aria-hidden', 'true');
+    if (elements.reviewCardFront) elements.reviewCardFront.setAttribute('aria-hidden', 'false');
+    setReviewActionsDisabled(true);
+    return;
+  }
+
+  setReviewActionsDisabled(false);
+  if (elements.reviewWord) elements.reviewWord.textContent = card.front;
+  if (elements.reviewMeaning) elements.reviewMeaning.textContent = card.back;
+
+  // Tags
+  if (elements.reviewMeta) {
+    if (card.tags && card.tags.length > 0) {
+      elements.reviewMeta.innerHTML = card.tags.map(tag =>
+        `<span class="review-card-tag">${escapeHtml(tag)}</span>`
+      ).join('');
+    } else {
+      elements.reviewMeta.innerHTML = '';
+    }
+  }
+
+  // Reset flip
+  if (elements.reviewFlashcard) elements.reviewFlashcard.classList.remove('flipped');
+  if (elements.reviewCardBack) elements.reviewCardBack.setAttribute('aria-hidden', 'true');
+  if (elements.reviewCardFront) elements.reviewCardFront.setAttribute('aria-hidden', 'false');
+  if (elements.reviewFlashcard) elements.reviewFlashcard.setAttribute('aria-pressed', 'false');
+}
+
+function setReviewActionsDisabled(disabled) {
+  elements.gradeBtns?.forEach(btn => btn.disabled = disabled);
+}
+
+export function flipReviewCard() {
+  const card = elements.reviewFlashcard;
+  if (!card) return;
+  const isFlipped = card.classList.toggle('flipped');
+  card.setAttribute('aria-pressed', String(isFlipped));
+  if (elements.reviewCardBack) elements.reviewCardBack.setAttribute('aria-hidden', String(!isFlipped));
+  if (elements.reviewCardFront) elements.reviewCardFront.setAttribute('aria-hidden', String(isFlipped));
+}
+
+export function bindReviewFlip(handler) {
+  if (elements.reviewFlashcard) {
+    elements.reviewFlashcard.addEventListener('click', handler);
+    elements.reviewFlashcard.addEventListener('keydown', e => {
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        handler();
+      }
+    });
+  }
+}
+
+export function bindGradeButtons(handler) {
+  elements.gradeBtns?.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const grade = parseInt(btn.dataset.grade, 10);
+      handler(grade);
+    });
+  });
+}
+
+export function bindFilterButtons(handler) {
+  elements.filterBtns?.forEach(btn => {
+    btn.addEventListener('click', () => {
+      elements.filterBtns.forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
+      handler(btn.dataset.filter);
+    });
+  });
+}
+
+// ----- Stats -----
+export function renderStats() {
+  const stats = state.getStats();
+
+  if (elements.statTotalCards) elements.statTotalCards.textContent = stats.totalCards;
+  if (elements.statLearnedCards) elements.statLearnedCards.textContent = stats.learnedCards;
+  if (elements.statRetention) elements.statRetention.textContent = stats.retention + '%';
+  if (elements.statStreak) elements.statStreak.textContent = stats.streak;
+
+  renderWeeklyChart(stats.weeklyData);
+  renderHeatmap(stats.heatmapData);
+}
+
+function renderWeeklyChart(weeklyData) {
+  if (!elements.weeklyChart) return;
+  const maxCount = Math.max(...weeklyData.map(d => d.count), 1);
+
+  elements.weeklyChart.innerHTML = weeklyData.map(day => {
+    const height = (day.count / maxCount) * 100;
+    const dayName = new Date(day.date).toLocaleDateString('vi-VN', { weekday: 'short' });
+    return `
+      <div class="weekly-bar" style="--bar-height: ${height}%">
+        <div class="weekly-bar__value" style="height: ${height}%"></div>
+        <span class="weekly-bar__label">${dayName}</span>
+        <span class="weekly-bar__count">${day.count}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderHeatmap(heatmapData) {
+  if (!elements.heatmap) return;
+
+  // Group by month
+  const months = {};
+  for (const day of heatmapData) {
+    const date = new Date(day.date);
+    const monthKey = `${date.getFullYear()}-${date.getMonth()}`;
+    if (!months[monthKey]) months[monthKey] = [];
+    months[monthKey].push(day);
+  }
+
+  // Get last 12 months
+  const sortedMonths = Object.keys(months).sort().slice(-12);
+
+  elements.heatmap.innerHTML = sortedMonths.map(monthKey => {
+    const days = months[monthKey];
+    const date = new Date(monthKey.split('-')[0], monthKey.split('-')[1], 1);
+    const monthLabel = date.toLocaleDateString('vi-VN', { month: 'short' });
+
+    // Build weeks
+    const weeks = [];
+    let currentWeek = [];
+    let firstDay = new Date(date.getFullYear(), date.getMonth(), 1).getDay(); // 0 = Sunday
+    // Adjust: 0=Sun, 1=Mon... we want Mon=0
+    firstDay = (firstDay + 6) % 7;
+
+    // Empty cells before first day
+    for (let i = 0; i < firstDay; i++) currentWeek.push(null);
+
+    for (const day of days) {
+      const d = new Date(day.date);
+      const dayOfWeek = (d.getDay() + 6) % 7;
+      if (dayOfWeek === 0 && currentWeek.length > 0) {
+        weeks.push(currentWeek);
+        currentWeek = [];
+      }
+      currentWeek.push(day);
+    }
+    if (currentWeek.length > 0) weeks.push(currentWeek);
+
+    return `
+      <div class="heatmap-month">
+        <span class="heatmap-month__label">${monthLabel}</span>
+        <div class="heatmap-week">
+          ${weeks.map(week => `
+            <div class="heatmap-week-row" style="display:flex;gap:2px;">
+              ${week.map(d => d ? `
+                <div class="heatmap-day" data-level="${d.level}" title="${d.date}: ${d.count} thẻ"></div>
+              ` : '<div class="heatmap-day" style="visibility:hidden"></div>').join('')}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Add legend
+  elements.heatmap.innerHTML += `
+    <div class="heatmap-legend">
+      <span>Ít hơn</span>
+      <span class="heatmap-legend__item"><span class="heatmap-legend__color" style="background:var(--bg-tertiary);border-color:var(--border-light)"></span></span>
+      <span class="heatmap-legend__item"><span class="heatmap-legend__color" data-level="1"></span></span>
+      <span class="heatmap-legend__item"><span class="heatmap-legend__color" data-level="2"></span></span>
+      <span class="heatmap-legend__item"><span class="heatmap-legend__color" data-level="3"></span></span>
+      <span class="heatmap-legend__item"><span class="heatmap-legend__color" data-level="4"></span></span>
+      <span>Nhiều hơn</span>
+    </div>
+  `;
+}
+
+// ----- Settings -----
+export function renderSettings() {
+  const s = state.getSettings();
+
+  // Theme
+  elements.themeOptions?.forEach(input => {
+    input.checked = input.value === s.theme;
+  });
+
+  // Sidebar
+  if (elements.sidebarCollapsed) {
+    elements.sidebarCollapsed.checked = s.sidebarCollapsed;
+  }
+
+  // Limits
+  if (elements.dailyNewLimit) elements.dailyNewLimit.value = s.dailyNewLimit;
+  if (elements.dailyReviewLimit) elements.dailyReviewLimit.value = s.dailyReviewLimit;
+
+  // Sound
+  if (elements.completionSound) elements.completionSound.checked = s.completionSound;
+
+  // TTS
+  if (elements.ttsVoiceSelect) tts.populateVoiceSelect(elements.ttsVoiceSelect);
+  if (elements.ttsRate) {
+    elements.ttsRate.value = tts.getRate();
+    elements.ttsRateValue.textContent = tts.getRate().toFixed(2) + 'x';
+  }
+}
+
+export function bindSettings(handlers) {
+  // Theme
+  elements.themeOptions?.forEach(input => {
+    input.addEventListener('change', () => {
+      if (input.checked) handlers.onThemeChange(input.value);
+    });
+  });
+
+  // Sidebar collapsed
+  if (elements.sidebarCollapsed) {
+    elements.sidebarCollapsed.addEventListener('change', () => {
+      handlers.onSidebarCollapsed(elements.sidebarCollapsed.checked);
+    });
+  }
+
+  // Limits
+  if (elements.dailyNewLimit) {
+    elements.dailyNewLimit.addEventListener('change', () => {
+      handlers.onLimitChange('dailyNewLimit', parseInt(elements.dailyNewLimit.value, 10));
+    });
+  }
+  if (elements.dailyReviewLimit) {
+    elements.dailyReviewLimit.addEventListener('change', () => {
+      handlers.onLimitChange('dailyReviewLimit', parseInt(elements.dailyReviewLimit.value, 10));
+    });
+  }
+
+  // Sound
+  if (elements.completionSound) {
+    elements.completionSound.addEventListener('change', () => {
+      handlers.onSoundChange(elements.completionSound.checked);
+    });
+  }
+
+  // TTS Voice
+  if (elements.ttsVoiceSelect) {
+    elements.ttsVoiceSelect.addEventListener('change', () => {
+      const idx = parseInt(elements.ttsVoiceSelect.value, 10);
+      handlers.onVoiceChange(idx);
+    });
+  }
+
+  // TTS Rate
+  if (elements.ttsRate) {
+    elements.ttsRate.addEventListener('input', () => {
+      const rate = parseFloat(elements.ttsRate.value);
+      handlers.onRateChange(rate);
+      if (elements.ttsRateValue) elements.ttsRateValue.textContent = rate.toFixed(2) + 'x';
+    });
+  }
+
+  // Test voice
+  if (elements.testVoiceBtn) {
+    elements.testVoiceBtn.addEventListener('click', () => handlers.onTestVoice());
+  }
+
+  // Export/Import
+  if (elements.exportJsonBtn) elements.exportJsonBtn.addEventListener('click', () => handlers.onExport('json'));
+  if (elements.exportCsvBtn) elements.exportCsvBtn.addEventListener('click', () => handlers.onExport('csv'));
+  if (elements.exportAnkiBtn) elements.exportAnkiBtn.addEventListener('click', () => handlers.onExport('anki'));
+  if (elements.importFile) elements.importFile.addEventListener('change', e => handlers.onImport(e));
+  if (elements.clearDataBtn) elements.clearDataBtn.addEventListener('click', () => handlers.onClearData());
+}
+
+// ----- Dictionary Modal -----
+let dictSearchDebounce = null;
+
+export function openDictModal() {
+  if (elements.dictModal) {
+    elements.dictModal.classList.remove('hidden');
+    setTimeout(() => elements.dictSearchInput?.focus(), 100);
+  }
+}
+
+export function closeDictModal() {
+  if (elements.dictModal) {
+    elements.dictModal.classList.add('hidden');
+    elements.dictSearchInput.value = '';
+    elements.dictResults.innerHTML = '';
+  }
+}
+
+export function bindDictModal(handlers) {
+  if (elements.dictModalClose) {
+    elements.dictModalClose.addEventListener('click', closeDictModal);
+  }
+  if (elements.dictModal) {
+    elements.dictModal.addEventListener('click', e => {
+      if (e.target === elements.dictModal) closeDictModal();
+    });
+  }
+  if (elements.dictSearchInput) {
+    elements.dictSearchInput.addEventListener('input', e => {
+      clearTimeout(dictSearchDebounce);
+      dictSearchDebounce = setTimeout(() => handlers.onDictSearch(e.target.value), 300);
+    });
+    elements.dictSearchInput.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeDictModal();
+    });
+  }
+}
+
+export function renderDictResults(results) {
+  if (!elements.dictResults) return;
+
+  if (!results || results.length === 0) {
+    elements.dictResults.innerHTML = '<p style="text-align:center;color:var(--fg-muted);padding:var(--space-4)">Không tìm thấy kết quả</p>';
+    return;
+  }
+
+  elements.dictResults.innerHTML = results.map(r => `
+    <div class="dict-result" data-word="${escapeHtml(r.word)}" data-meaning="${escapeHtml(r.meaning)}">
+      <div class="dict-result__header">
+        <span class="dict-result__word">${escapeHtml(r.word)}</span>
+        ${r.partOfSpeech ? `<span class="dict-result__pos">${escapeHtml(r.partOfSpeech)}</span>` : ''}
+        ${r.source ? `<span class="dict-result__source">${escapeHtml(r.source)}</span>` : ''}
+      </div>
+      <p class="dict-result__meaning">${escapeHtml(r.meaning)}</p>
+      ${r.example ? `<p class="dict-result__examples">"${escapeHtml(r.example)}"</p>` : ''}
+    </div>
+  `).join('');
+
+  // Bind click to insert
+  elements.dictResults.querySelectorAll('.dict-result').forEach(el => {
+    el.addEventListener('click', () => {
+      handlers.onDictSelect({
+        word: el.dataset.word,
+        meaning: el.dataset.meaning
+      });
+    });
+  });
+}
+
+export function setDictLoading(loading) {
+  if (elements.dictSearchLoading) {
+    elements.dictSearchLoading.classList.toggle('hidden', !loading);
+  }
+}
+
+// ----- Toolbar -----
+export function bindToolbar(handlers) {
+  const toolbar = document.querySelector('.editor-toolbar');
+  if (!toolbar) return;
+
+  toolbar.addEventListener('click', e => {
+    const btn = e.target.closest('.toolbar-btn');
+    if (!btn) return;
+
+    if (btn.dataset.format) {
+      handlers.onFormat(btn.dataset.format);
+    } else if (btn.dataset.insert) {
+      handlers.onInsert(btn.dataset.insert);
+    } else if (btn.dataset.action) {
+      handlers.onAction(btn.dataset.action);
+    }
+  });
+}
+
+// ----- Global Search -----
+export function bindGlobalSearch(handler) {
+  if (elements.globalSearch) {
+    elements.globalSearch.addEventListener('input', e => handler(e.target.value));
+    elements.globalSearch.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        e.target.blur();
+        e.target.value = '';
+        handler('');
+      }
+    });
+  }
+}
+
+// ----- New Document Button -----
+export function bindNewDoc(handler) {
+  if (elements.newDocBtn) {
+    elements.newDocBtn.addEventListener('click', handler);
+  }
+}
+
+// ----- Helpers -----
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
