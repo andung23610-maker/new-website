@@ -57,6 +57,13 @@ export function initUIElements() {
     weeklyChart: document.getElementById('weekly-chart'),
     heatmap: document.getElementById('heatmap'),
 
+    // View: Vocabulary
+    viewVocabulary: document.getElementById('view-vocabulary'),
+    vocabSearch: document.getElementById('vocab-search'),
+    vocabTableBody: document.getElementById('vocab-table-body'),
+    vocabEmptyState: document.getElementById('vocab-empty-state'),
+    vocabTable: document.getElementById('vocab-table'),
+
     // View: Settings
     viewSettings: document.getElementById('view-settings'),
     themeOptions: document.querySelectorAll('input[name="theme"]'),
@@ -185,6 +192,7 @@ export function showView(viewName) {
     documents: 'Tài liệu',
     flashcards: 'Học thẻ',
     stats: 'Thống kê',
+    vocabulary: 'Từ vựng',
     settings: 'Cài đặt'
   };
   if (elements.viewTitle) elements.viewTitle.textContent = titles[viewName] || viewName;
@@ -497,6 +505,77 @@ function renderHeatmap(heatmapData) {
       <span>Nhiều hơn</span>
     </div>
   `;
+}
+
+// ----- Vocabulary List -----
+export function renderVocabularyList(vocab = null) {
+  const list = vocab || state.vocabulary;
+  const tbody = elements.vocabTableBody;
+  const emptyState = elements.vocabEmptyState;
+  const table = elements.vocabTable;
+
+  if (!tbody) return;
+
+  if (list.length === 0) {
+    tbody.innerHTML = '';
+    if (table) table.classList.add('hidden');
+    if (emptyState) emptyState.classList.remove('hidden');
+    return;
+  }
+
+  if (table) table.classList.remove('hidden');
+  if (emptyState) emptyState.classList.add('hidden');
+
+  tbody.innerHTML = list.map((card, index) => {
+    const dueDate = card.dueDate ? new Date(card.dueDate).toLocaleDateString('vi-VN') : '—';
+    const interval = card.interval ? formatInterval(card.interval) : '—';
+    const tags = card.tags && card.tags.length > 0 ? card.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('') : '<span class="tag tag--empty">—</span>';
+    const easeFactor = card.easeFactor ? card.easeFactor.toFixed(2) : '2.50';
+    const repetitions = card.repetitions || 0;
+
+    return `
+      <tr data-index="${index}" data-id="${card.id}">
+        <td class="vocab-cell vocab-word">
+          <span class="vocab-word__text" data-field="front">${escapeHtml(card.front)}</span>
+          <input type="text" class="vocab-edit-input" data-field="front" value="${escapeHtml(card.front)}" hidden aria-label="Sửa mặt trước">
+        </td>
+        <td class="vocab-cell vocab-meaning">
+          <span class="vocab-meaning__text" data-field="back">${escapeHtml(card.back)}</span>
+          <input type="text" class="vocab-edit-input" data-field="back" value="${escapeHtml(card.back)}" hidden aria-label="Sửa mặt sau">
+        </td>
+        <td class="vocab-cell vocab-tags">${tags}</td>
+        <td class="vocab-cell vocab-interval">${interval}</td>
+        <td class="vocab-cell vocab-due">${dueDate}</td>
+        <td class="vocab-cell vocab-repetitions">${repetitions}</td>
+        <td class="vocab-cell vocab-ease">${easeFactor}</td>
+        <td class="vocab-cell vocab-actions">
+          <button class="btn btn--ghost btn--sm vocab-edit" aria-label="Chỉnh sửa" title="Chỉnh sửa (Enter)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="btn btn--ghost btn--sm vocab-save hidden" aria-label="Lưu" title="Lưu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+          <button class="btn btn--ghost btn--sm vocab-cancel hidden" aria-label="Hủy" title="Hủy (Esc)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+          <button class="btn btn--ghost btn--sm vocab-delete" aria-label="Xóa" title="Xóa">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+          <button class="btn btn--ghost btn--sm vocab-speak" aria-label="Phát âm" title="Phát âm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function formatInterval(minutes) {
+  if (minutes < 60) return `${minutes}p`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}g`;
+  const days = Math.floor(hours / 24);
+  return `${days}ng`;
 }
 
 // ----- Settings -----

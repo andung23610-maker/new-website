@@ -41,6 +41,8 @@ export async function init() {
   bindStatsEvents();
   console.log('[events] binding settings events');
   bindSettingsEvents();
+  console.log('[events] binding vocabulary events');
+  bindVocabularyEvents();
   console.log('[events] binding dict modal events');
   bindDictModalEvents();
   console.log('[events] binding keyboard shortcuts');
@@ -172,6 +174,252 @@ function bindReviewEvents() {
   });
 }
 
+function bindVocabularyEvents() {
+  // Search
+  const vocabSearch = document.getElementById('vocab-search');
+  if (vocabSearch) {
+    let searchDebounce = null;
+    vocabSearch.addEventListener('input', (e) => {
+      clearTimeout(searchDebounce);
+      searchDebounce = setTimeout(() => {
+        const query = e.target.value.toLowerCase().trim();
+        renderFilteredVocabulary(query);
+      }, 200);
+    });
+  }
+
+  // Table events (delegated)
+  const vocabTableBody = document.getElementById('vocab-table-body');
+  if (vocabTableBody) {
+    vocabTableBody.addEventListener('click', (e) => {
+      const row = e.target.closest('tr');
+      if (!row) return;
+      const index = parseInt(row.dataset.index, 10);
+
+      // Edit button
+      if (e.target.closest('.vocab-edit')) {
+        startEditVocab(row, index);
+      }
+      // Save button
+      else if (e.target.closest('.vocab-save')) {
+        saveEditVocab(row, index);
+      }
+      // Cancel button
+      else if (e.target.closest('.vocab-cancel')) {
+        cancelEditVocab(row, index);
+      }
+      // Delete button
+      else if (e.target.closest('.vocab-delete')) {
+        deleteVocab(index);
+      }
+      // Speak button
+      else if (e.target.closest('.vocab-speak')) {
+        const vocab = state.vocabulary;
+        const card = vocab[index];
+        if (card) tts.speakWord(card.front);
+      }
+    });
+
+    // Keyboard in edit mode
+    vocabTableBody.addEventListener('keydown', (e) => {
+      const row = e.target.closest('tr');
+      if (!row) return;
+
+      if (e.key === 'Enter' && e.target.classList.contains('vocab-edit-input')) {
+        e.preventDefault();
+        const index = parseInt(row.dataset.index, 10);
+        saveEditVocab(row, index);
+      }
+      if (e.key === 'Escape' && e.target.classList.contains('vocab-edit-input')) {
+        const index = parseInt(row.dataset.index, 10);
+        cancelEditVocab(row, index);
+      }
+    });
+  }
+
+  // Sort headers
+  const vocabTable = document.getElementById('vocab-table');
+  if (vocabTable) {
+    vocabTable.querySelectorAll('.sort-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const th = btn.closest('th');
+        const sortKey = th.dataset.sort;
+        sortVocabulary(sortKey);
+      });
+    });
+  }
+}
+
+let vocabSortKey = 'word';
+let vocabSortDir = 'asc';
+
+function sortVocabulary(key) {
+  // Map UI sort keys to actual card properties
+  const keyMap = {
+    word: 'front',
+    meaning: 'back',
+    tags: 'tags',
+    interval: 'interval',
+    dueDate: 'dueDate',
+    repetitions: 'repetitions',
+    easeFactor: 'easeFactor'
+  };
+  const actualKey = keyMap[key] || key;
+
+  if (vocabSortKey === actualKey) {
+    vocabSortDir = vocabSortDir === 'asc' ? 'desc' : 'asc';
+  } else {
+    vocabSortKey = actualKey;
+    vocabSortDir = 'asc';
+  }
+
+  // Update sort indicators
+  document.querySelectorAll('.sort-btn').forEach(btn => {
+    const th = btn.closest('th');
+    if (th.dataset.sort === key) {
+      btn.classList.add('sorted');
+      btn.setAttribute('aria-sort', vocabSortDir === 'asc' ? 'ascending' : 'descending');
+    } else {
+      btn.classList.remove('sorted');
+      btn.removeAttribute('aria-sort');
+    }
+  });
+
+  const vocab = state.vocabulary;
+  vocab.sort((a, b) => {
+    let aVal = a[actualKey];
+    let bVal = b[actualKey];
+
+    if (aVal === undefined) aVal = '';
+    if (bVal === undefined) bVal = '';
+
+    if (typeof aVal === 'string') {
+      aVal = aVal.toLowerCase();
+      bVal = bVal.toLowerCase();
+    }
+
+    if (aVal < bVal) return vocabSortDir === 'asc' ? -1 : 1;
+    if (aVal > bVal) return vocabSortDir === 'asc' ? 1 : -1;
+    return 0;
+  });
+
+  ui.renderVocabularyList(vocab);
+}
+
+function renderFilteredVocabulary(query) {
+  const vocab = state.vocabulary;
+  let filtered = vocab;
+
+  if (query) {
+    filtered = vocab.filter(card =>
+      card.front.toLowerCase().includes(query) ||
+      card.back.toLowerCase().includes(query) ||
+      (card.tags && card.tags.some(t => t.toLowerCase().includes(query)))
+    );
+  }
+
+  // Apply current sort
+  filtered.sort((a, b) => {
+    let aVal = a[vocabSortKey];
+    let bVal = b[vocabSortKey];
+
+    if (aVal === undefined) aVal = '';
+    if (bVal === undefined) bVal = '';
+
+    if (typeof aVal === 'string') {
+      aVal = aVal.toLowerCase();
+      bVal = bVal.toLowerCase();
+    }
+
+    if (aVal < bVal) return vocabSortDir === 'asc' ? -1 : 1;
+    if (aVal > bVal) return vocabSortDir === 'asc' ? 1 : -1;
+    return 0;
+  });
+
+  ui.renderVocabularyList(filtered);
+}
+
+function startEditVocab(row, index) {
+  const vocab = state.vocabulary;
+  const card = vocab[index];
+  if (!card) return;
+
+  row.classList.add('editing');
+  row.querySelectorAll('.vocab-edit-input').forEach(input => {
+    input.hidden = false;
+    input.value = card[input.dataset.field] || '';
+  });
+  row.querySelectorAll('[data-field]').forEach(span => {
+    if (!span.classList.contains('vocab-edit-input')) span.hidden = true;
+  });
+  row.querySelector('.vocab-edit').hidden = true;
+  row.querySelector('.vocab-save').hidden = false;
+  row.querySelector('.vocab-cancel').hidden = false;
+  row.querySelector('.vocab-delete').hidden = true;
+  row.querySelector('.vocab-speak').hidden = true;
+
+  // Focus first input
+  const firstInput = row.querySelector('.vocab-edit-input');
+  if (firstInput) {
+    setTimeout(() => firstInput.focus(), 0);
+  }
+}
+
+function saveEditVocab(row, index) {
+  const vocab = state.vocabulary;
+  const card = vocab[index];
+  if (!card) return;
+
+  const newFront = row.querySelector('.vocab-edit-input[data-field="front"]').value.trim();
+  const newBack = row.querySelector('.vocab-edit-input[data-field="back"]').value.trim();
+
+  if (!newFront || !newBack) {
+    ui.showToast('Mặt trước và mặt sau không được để trống', 'warning');
+    return;
+  }
+
+  // Update card
+  state.updateCard(card.id, { front: newFront, back: newBack });
+
+  ui.showToast('Đã cập nhật từ vựng', 'success');
+  cancelEditVocab(row, index);
+  ui.renderVocabularyList();
+  ui.updateSidebarStats();
+  state.buildReviewQueue();
+}
+
+function cancelEditVocab(row, index) {
+  row.classList.remove('editing');
+  row.querySelectorAll('.vocab-edit-input').forEach(input => {
+    input.hidden = true;
+  });
+  row.querySelectorAll('[data-field]:not(.vocab-edit-input)').forEach(span => {
+    span.hidden = false;
+  });
+  row.querySelector('.vocab-edit').hidden = false;
+  row.querySelector('.vocab-save').hidden = true;
+  row.querySelector('.vocab-cancel').hidden = true;
+  row.querySelector('.vocab-delete').hidden = false;
+  row.querySelector('.vocab-speak').hidden = false;
+
+  // Re-render to restore original values
+  ui.renderVocabularyList();
+}
+
+function deleteVocab(index) {
+  const vocab = state.vocabulary;
+  const card = vocab[index];
+  if (!card) return;
+
+  if (!confirm('Xóa từ vựng này?')) return;
+
+  state.deleteCard(card.id);
+  ui.showToast('Đã xóa từ vựng', 'success');
+  ui.renderVocabularyList();
+  ui.updateSidebarStats();
+  state.buildReviewQueue();
+}
+
 function bindStatsEvents() {
   // Stats view renders automatically when shown
   // We'll hook into view change
@@ -249,12 +497,13 @@ function bindKeyboardShortcuts() {
     const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
     const mod = isMac ? e.metaKey : e.ctrlKey;
 
-    // View switching: Ctrl/Cmd + 1-4
+    // View switching: Ctrl/Cmd + 1-5
     if (mod && !e.shiftKey && !e.altKey) {
       if (e.key === '1') { e.preventDefault(); showViewWrapper('documents'); }
       if (e.key === '2') { e.preventDefault(); showViewWrapper('flashcards'); }
       if (e.key === '3') { e.preventDefault(); showViewWrapper('stats'); }
       if (e.key === '4') { e.preventDefault(); showViewWrapper('settings'); }
+      if (e.key === '5') { e.preventDefault(); showViewWrapper('vocabulary'); }
     }
 
     // New document: Ctrl/Cmd + N
@@ -345,6 +594,7 @@ function showViewWrapper(view) {
   if (view === 'stats') ui.renderStats();
   if (view === 'settings') ui.renderSettings();
   if (view === 'flashcards') ui.renderReview();
+  if (view === 'vocabulary') ui.renderVocabularyList();
 }
 
 function bindGlobalEvents() {

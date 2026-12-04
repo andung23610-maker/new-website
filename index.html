@@ -38,6 +38,11 @@
                     <span class="nav-label">Thống kê</span>
                     <kbd class="nav-shortcut">⌘3</kbd>
                 </button>
+                <button class="nav-item" role="tab" aria-selected="false" aria-controls="view-vocabulary" data-view="vocabulary">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+                    <span class="nav-label">Từ vựng</span>
+                    <kbd class="nav-shortcut">⌘5</kbd>
+                </button>
                 <button class="nav-item" role="tab" aria-selected="false" aria-controls="view-settings" data-view="settings">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                     <span class="nav-label">Cài đặt</span>
@@ -222,6 +227,39 @@
                         <h3 class="chart-title">Lịch ôn tập (Heatmap)</h3>
                         <div class="heatmap" id="heatmap" role="img" aria-label="Heatmap năm hiện tại"></div>
                     </section>
+                </div>
+            </section>
+
+            <!-- View: Vocabulary List -->
+            <section class="view hidden" id="view-vocabulary" role="tabpanel" aria-labelledby="vocabulary-tab">
+                <div class="vocab-header">
+                    <h2 class="vocab-title">Danh sách từ vựng</h2>
+                    <div class="vocab-search">
+                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="search" id="vocab-search" class="input" placeholder="Tìm từ vựng... (⌘K)" aria-label="Tìm từ vựng">
+                    </div>
+                </div>
+                <div class="vocab-table-wrapper">
+                    <table class="vocab-table" id="vocab-table" role="grid" aria-label="Danh sách từ vựng">
+                        <thead>
+                            <tr>
+                                <th scope="col" data-sort="word"><button class="sort-btn" aria-label="Sắp xếp theo từ">Từ <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button></th>
+                                <th scope="col" data-sort="meaning"><button class="sort-btn" aria-label="Sắp xếp theo nghĩa">Nghĩa <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button></th>
+                                <th scope="col" data-sort="tags"><button class="sort-btn" aria-label="Sắp xếp theo thẻ">Thẻ <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button></th>
+                                <th scope="col" data-sort="interval"><button class="sort-btn" aria-label="Sắp xếp theo khoảng cách">Khoảng cách <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button></th>
+                                <th scope="col" data-sort="dueDate"><button class="sort-btn" aria-label="Sắp xếp theo ngày đến hạn">Ngày đến hạn <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button></th>
+                                <th scope="col" data-sort="repetitions"><button class="sort-btn" aria-label="Sắp xếp theo số lần lặp">Số lần <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button></th>
+                                <th scope="col" data-sort="easeFactor"><button class="sort-btn" aria-label="Sắp xếp theo độ dễ">Độ dễ <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button></th>
+                                <th scope="col"><span class="visually-hidden">Hành động</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="vocab-table-body" role="rowgroup"></tbody>
+                    </table>
+                </div>
+                <div class="empty-state hidden" id="vocab-empty-state">
+                    <svg class="empty-state__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+                    <h3 class="empty-state__title">Chưa có từ vựng nào</h3>
+                    <p class="empty-state__desc">Thêm từ vựng mới trong tab <kbd>Tài liệu</kbd> hoặc nhập dữ liệu từ file.</p>
                 </div>
             </section>
 
