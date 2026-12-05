@@ -82,9 +82,13 @@ function bindSidebarEvents() {
     state.updateSettings({ theme: newTheme });
   });
 
-  // Menu toggle (mobile)
+  // Menu toggle (desktop)
   const menuToggle = document.getElementById('menu-toggle');
   menuToggle?.addEventListener('click', () => ui.toggleSidebar());
+
+  // Menu toggle (mobile)
+  const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+  mobileMenuToggle?.addEventListener('click', () => ui.toggleSidebar());
 
   // Sidebar overlay
   const overlay = document.getElementById('sidebar-overlay');
@@ -707,14 +711,23 @@ function setupFocusTrap() {
 // Wrapper for showView to add side effects
 function showViewWrapper(view) {
   ui.showView(view);
-  if (view === 'stats') ui.renderStats();
+
+  // Show skeletons immediately for views with async-like loading feel
+  if (view === 'stats') {
+    ui.showStatsSkeleton();
+    // Small delay to show skeleton, then render
+    requestAnimationFrame(() => ui.renderStats());
+  }
   if (view === 'settings') ui.renderSettings();
   if (view === 'flashcards') ui.renderReview();
   if (view === 'vocabulary') {
-    ui.renderVocabularyList();
-    const tree = state.getFolderTree();
-    ui.renderFolderTree(tree, onFolderSelect);
-    ui.setCurrentFolderTitle(currentFolderId);
+    ui.showVocabSkeleton();
+    requestAnimationFrame(() => {
+      ui.renderVocabularyList();
+      const tree = state.getFolderTree();
+      ui.renderFolderTree(tree, onFolderSelect);
+      ui.setCurrentFolderTitle(currentFolderId);
+    });
   }
   ui.updateScrollContainer();
 }

@@ -29,6 +29,13 @@ export function initUIElements() {
     searchBox: document.getElementById('search-box'),
     searchToggle: document.getElementById('search-toggle'),
     newDocBtn: document.getElementById('new-doc-btn'),
+    // Mobile header
+    mobileMenuToggle: document.getElementById('mobile-menu-toggle'),
+    mobileViewTitle: document.getElementById('mobile-view-title'),
+    mobileGlobalSearch: document.getElementById('mobile-global-search'),
+    mobileSearchBox: document.getElementById('mobile-search-box'),
+    mobileSearchToggle: document.getElementById('mobile-search-toggle'),
+    mobileNewDocBtn: document.getElementById('mobile-new-doc-btn'),
 
     // View: Documents
     viewDocuments: document.getElementById('view-documents'),
@@ -276,10 +283,12 @@ export function toggleSidebar() {
   const sidebar = elements.sidebar;
   const overlay = elements.sidebarOverlay;
   const menuToggle = elements.menuToggle;
+  const mobileMenuToggle = elements.mobileMenuToggle;
 
   const isOpen = sidebar.classList.toggle('open');
   overlay.classList.toggle('visible', isOpen);
   menuToggle?.setAttribute('aria-expanded', String(isOpen));
+  mobileMenuToggle?.setAttribute('aria-expanded', String(isOpen));
 }
 
 export function updateSidebarStats() {
@@ -322,6 +331,7 @@ export function showView(viewName) {
   elements.sidebar?.classList.remove('open');
   elements.sidebarOverlay?.classList.remove('visible');
   elements.menuToggle?.setAttribute('aria-expanded', 'false');
+  elements.mobileMenuToggle?.setAttribute('aria-expanded', 'false');
 }
 
 // ----- Editor -----
@@ -400,9 +410,10 @@ export function renderPreview() {
     const pronunciation = extractPronunciation(card.back);
     const { meaningVn, meaningEn } = parseBackContent(card.back);
     const tags = card.tags || [];
+    const staggerDelay = i * 80; // var(--duration-stagger) = 80ms
 
     return `
-      <div class="preview-card" data-index="${i}">
+      <div class="preview-card stagger-in" role="listitem" data-index="${i}" style="animation-delay: ${staggerDelay}ms;">
         <div class="preview-card__front">
           <span class="preview-card__word">${escapeHtml(card.front)}</span>
           ${pronunciation ? `<span class="preview-card__pronunciation">${escapeHtml(pronunciation)}</span>` : ''}
@@ -558,6 +569,12 @@ function updateProgressRing(current, total) {
   const progress = total > 0 ? current / total : 0;
   const offset = circumference * (1 - progress);
   elements.progressRingFg.style.strokeDashoffset = offset;
+  // Update ARIA progressbar value
+  const progressRing = document.querySelector('.review-progress-ring');
+  if (progressRing) {
+    const percentage = Math.round(progress * 100);
+    progressRing.setAttribute('aria-valuenow', percentage);
+  }
 }
 
 function extractPronunciation(backContent) {
@@ -680,6 +697,7 @@ export function renderStats() {
   if (stats.totalCards === 0) {
     if (statsEmptyState) statsEmptyState.classList.remove('hidden');
     if (statsDashboard) statsDashboard.style.display = 'none';
+    hideStatsSkeleton();
     return;
   }
 
@@ -709,6 +727,91 @@ export function renderStats() {
   // Charts
   renderWeeklyChart(stats.weeklyData);
   renderHeatmap(stats.heatmapData);
+
+  hideStatsSkeleton();
+}
+
+export function showStatsSkeleton() {
+  const statsDashboard = document.querySelector('.stats-dashboard');
+  const statsEmptyState = elements.statsEmptyState;
+
+  if (statsEmptyState) statsEmptyState.classList.add('hidden');
+  if (statsDashboard) statsDashboard.style.display = '';
+
+  // Add skeleton classes to stat cards
+  document.querySelectorAll('.stat-card').forEach(card => card.classList.add('skeleton'));
+  document.querySelectorAll('.chart-card').forEach(card => card.classList.add('skeleton'));
+  const progressRingLarge = document.querySelector('.progress-ring-large');
+  if (progressRingLarge) progressRingLarge.classList.add('skeleton');
+  const statHero = document.querySelector('.stat-hero');
+  if (statHero) statHero.classList.add('skeleton');
+  const statStreak = document.querySelector('.stat-streak');
+  if (statStreak) statStreak.classList.add('skeleton');
+
+  // Add skeleton to chart contents - populate with placeholder bars
+  const weeklyChart = document.getElementById('weekly-chart');
+  if (weeklyChart) {
+    weeklyChart.classList.add('skeleton');
+    weeklyChart.innerHTML = Array.from({ length: 7 }, (_, i) => `
+      <div class="weekly-bar" style="--bar-height: 40%">
+        <div class="weekly-bar__value" style="height: 40%"></div>
+        <span class="weekly-bar__label"></span>
+        <span class="weekly-bar__count"></span>
+      </div>
+    `).join('');
+  }
+  const heatmap = document.getElementById('heatmap');
+  if (heatmap) {
+    heatmap.classList.add('skeleton');
+    heatmap.innerHTML = Array.from({ length: 4 }, (_, m) => `
+      <div class="heatmap-month">
+        <span class="heatmap-month__label"></span>
+        <div class="heatmap-week">
+          ${Array.from({ length: 4 }, () => `
+            <div class="heatmap-week-row" style="display:flex;gap:2px;">
+              ${Array.from({ length: 7 }, () => '<div class="heatmap-day"></div>').join('')}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+export function hideStatsSkeleton() {
+  document.querySelectorAll('.stat-card').forEach(card => card.classList.remove('skeleton'));
+  document.querySelectorAll('.chart-card').forEach(card => card.classList.remove('skeleton'));
+  const progressRingLarge = document.querySelector('.progress-ring-large');
+  if (progressRingLarge) progressRingLarge.classList.remove('skeleton');
+  const statHero = document.querySelector('.stat-hero');
+  if (statHero) statHero.classList.remove('skeleton');
+  const statStreak = document.querySelector('.stat-streak');
+  if (statStreak) statStreak.classList.remove('skeleton');
+  const weeklyChart = document.getElementById('weekly-chart');
+  if (weeklyChart) weeklyChart.classList.remove('skeleton');
+  const heatmap = document.getElementById('heatmap');
+  if (heatmap) heatmap.classList.remove('skeleton');
+}
+
+export function showVocabSkeleton() {
+  const grid = elements.vocabGrid;
+  const emptyState = elements.vocabEmptyState;
+
+  if (emptyState) emptyState.classList.add('hidden');
+  if (grid) {
+    grid.innerHTML = Array.from({ length: 6 }, (_, i) => `
+      <article class="vocab-card skeleton stagger-in" style="animation-delay: ${i * 80}ms;">
+        <div class="vocab-card__header"></div>
+        <div class="vocab-card__meanings"></div>
+        <div class="vocab-card__tags"></div>
+        <div class="vocab-card__meta"></div>
+      </article>
+    `).join('');
+  }
+}
+
+export function hideVocabSkeleton() {
+  // Will be replaced by actual render
 }
 
 function animateCountUp(el, target, duration = 800) {
@@ -921,9 +1024,10 @@ export function renderVocabularyList(vocab = null) {
     const easeFactor = card.easeFactor ? card.easeFactor.toFixed(2) : '2.50';
     const repetitions = card.repetitions || 0;
     const pronunciation = extractPronunciation(card.back);
+    const staggerDelay = index * 80; // var(--duration-stagger) = 80ms
 
     return `
-      <article class="vocab-card" role="listitem" data-id="${card.id}" style="--index: ${index}">
+      <article class="vocab-card stagger-in" role="listitem" data-id="${card.id}" style="--index: ${index}; animation-delay: ${staggerDelay}ms;">
         <div class="vocab-card__header">
           <h3 class="vocab-card__word">${escapeHtml(card.front)}</h3>
           ${pronunciation ? `<span class="vocab-card__pronunciation">${escapeHtml(pronunciation)}</span>` : ''}
@@ -982,13 +1086,11 @@ export function renderFolderTree(folders, onSelect) {
       const cardCount = state.getCardsInFolderTree ? state.getCardsInFolderTree(folder.id).length : 0;
 
       let html = `
-        <li class="vocab-folder-item" data-folder-id="${folder.id}">
+        <li class="vocab-folder-item" data-folder-id="${folder.id}" role="treeitem" aria-expanded="${hasChildren ? 'true' : 'false'}">
           <div class="vocab-folder-node-wrapper">
             <button class="vocab-folder-node ${folder.id === currentFolderId ? 'active' : ''}"
                     data-folder-id="${folder.id}"
-                    aria-label="${escapeHtml(folder.name)}"
-                    role="treeitem"
-                    aria-expanded="${hasChildren ? 'true' : 'false'}">
+                    aria-label="${escapeHtml(folder.name)}">
               <span class="folder-toggle ${hasChildren ? (isExpanded ? 'expanded' : '') : ''}"
                     data-folder-id="${folder.id}"
                     aria-label="Mở/đóng thư mục"

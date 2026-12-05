@@ -14,7 +14,7 @@
 <body>
     <div class="app-shell">
         <!-- Sidebar Navigation -->
-        <aside class="sidebar" id="sidebar" role="navigation" aria-label="Điều hướng chính">
+        <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính">
             <div class="sidebar__brand">
                 <button class="sidebar__collapse-btn" id="sidebar-collapse-btn" aria-label="Thu gọn thanh bên" aria-expanded="true" title="Thu gọn (Ctrl+B)">
                     <svg class="collapse-icon collapse-icon--expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
@@ -43,23 +43,23 @@
                 </div>
             </div>
             <nav class="sidebar__nav" role="tablist" aria-label="Chế độ xem">
-                <button class="nav-item active" role="tab" aria-selected="true" aria-controls="view-documents" data-view="documents">
+                <button class="nav-item active" role="tab" id="documents-tab" aria-selected="true" aria-controls="view-documents" data-view="documents">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                     <span class="nav-label">Tài liệu</span>
                 </button>
-                <button class="nav-item" role="tab" aria-selected="false" aria-controls="view-flashcards" data-view="flashcards">
+                <button class="nav-item" role="tab" id="flashcards-tab" aria-selected="false" aria-controls="view-flashcards" data-view="flashcards">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 12h12"/></svg>
                     <span class="nav-label">Học thẻ</span>
                 </button>
-                <button class="nav-item" role="tab" aria-selected="false" aria-controls="view-stats" data-view="stats">
+                <button class="nav-item" role="tab" id="stats-tab" aria-selected="false" aria-controls="view-stats" data-view="stats">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                     <span class="nav-label">Thống kê</span>
                 </button>
-                <button class="nav-item" role="tab" aria-selected="false" aria-controls="view-vocabulary" data-view="vocabulary">
+                <button class="nav-item" role="tab" id="vocabulary-tab" aria-selected="false" aria-controls="view-vocabulary" data-view="vocabulary">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
                     <span class="nav-label">Từ vựng</span>
                 </button>
-                <button class="nav-item" role="tab" aria-selected="false" aria-controls="view-settings" data-view="settings">
+                <button class="nav-item" role="tab" id="settings-tab" aria-selected="false" aria-controls="view-settings" data-view="settings">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                     <span class="nav-label">Cài đặt</span>
                 </button>
@@ -79,25 +79,46 @@
         <!-- Mobile sidebar overlay -->
         <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
 
+        <!-- Header (banner landmark at top level) -->
+        <header class="header" id="app-header" role="banner">
+            <div class="header__left">
+                <button class="menu-toggle" id="menu-toggle" aria-label="Mở menu" aria-expanded="false" aria-controls="sidebar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <h1 class="header__title" id="view-title">Tài liệu</h1>
+            </div>
+            <div class="header__right">
+                <div class="search-box" id="search-box" role="search">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="search" id="global-search" class="search-input" placeholder="Tìm từ, tài liệu... (Ctrl+K)" aria-label="Tìm kiếm toàn cục">
+                </div>
+                <button class="search-toggle" id="search-toggle" aria-label="Mở tìm kiếm" aria-expanded="false" aria-controls="search-box" title="Tìm kiếm (Ctrl+K)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </button>
+                <button class="btn btn--primary" id="new-doc-btn" aria-label="Tạo tài liệu mới (Ctrl+N)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>Tạo mới</span>
+                </button>
+            </div>
+        </header>
+
         <!-- Main Content -->
         <main class="main-content" role="main">
-            <!-- Header -->
-            <header class="header" id="app-header" role="banner">
                 <div class="header__left">
-                    <button class="menu-toggle" id="menu-toggle" aria-label="Mở menu" aria-expanded="false" aria-controls="sidebar">
+                    <button class="menu-toggle" id="mobile-menu-toggle" aria-label="Mở menu" aria-expanded="false" aria-controls="sidebar">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                     </button>
-                    <h1 class="header__title" id="view-title">Tài liệu</h1>
+                    <h1 class="header__title" id="mobile-view-title">Tài liệu</h1>
                 </div>
                 <div class="header__right">
-                    <div class="search-box" id="search-box" role="search">
+                    <div class="search-box" id="mobile-search-box" role="search">
                         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                        <input type="search" id="global-search" class="search-input" placeholder="Tìm từ, tài liệu... (Ctrl+K)" aria-label="Tìm kiếm toàn cục">
+                        <input type="search" id="mobile-global-search" class="search-input" placeholder="Tìm từ, tài liệu... (Ctrl+K)" aria-label="Tìm kiếm toàn cục">
                     </div>
-                    <button class="search-toggle" id="search-toggle" aria-label="Mở tìm kiếm" aria-expanded="false" aria-controls="search-box" title="Tìm kiếm (Ctrl+K)">
+                    <button class="search-toggle" id="mobile-search-toggle" aria-label="Mở tìm kiếm" aria-expanded="false" aria-controls="mobile-search-box" title="Tìm kiếm (Ctrl+K)">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                     </button>
-                    <button class="btn btn--primary" id="new-doc-btn" aria-label="Tạo tài liệu mới (Ctrl+N)">
+                    <button class="btn btn--primary" id="mobile-new-doc-btn" aria-label="Tạo tài liệu mới (Ctrl+N)">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                         <span>Tạo mới</span>
                     </button>
@@ -155,8 +176,8 @@
 
             <!-- View: Flashcards (Review Queue) -->
             <section class="view hidden" id="view-flashcards" role="tabpanel" aria-labelledby="flashcards-tab">
-                <div class="review-header" role="banner">
-                    <div class="review-progress-ring" aria-label="Tiến độ ôn tập">
+                <div class="review-header">
+                    <div class="review-progress-ring" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ ôn tập">
                         <svg class="progress-ring" viewBox="0 0 100 100" role="img" aria-labelledby="progress-ring-title">
                             <title id="progress-ring-title">Tiến độ ôn tập</title>
                             <circle class="progress-ring__bg" cx="50" cy="50" r="44" stroke-width="6" fill="none"/>
@@ -203,7 +224,7 @@
                         <!-- Empty state for flashcards (no due cards) -->
                         <div class="empty-state hidden" id="flashcards-empty-state" aria-live="polite">
                             <div class="empty-state__illustration-wrapper" aria-hidden="true"></div>
-                            <h3 class="empty-state__title">Không có thẻ đến hạn</h3>
+                            <h2 class="empty-state__title">Không có thẻ đến hạn</h2>
                             <p class="empty-state__desc">Tất cả thẻ đã được ôn tập. Hãy quay lại sau hoặc chuyển sang bộ lọc "Mới" để học thẻ mới.</p>
                             <div class="empty-state__actions">
                                 <button class="btn btn--primary" id="flashcards-empty-cta" aria-label="Tạo thẻ mới (Ctrl+N)">
@@ -287,7 +308,7 @@
 
                     <!-- 3 Metric Cards -->
                     <div class="stats-grid" role="list" aria-label="Các chỉ số chính">
-                        <article class="stat-card stat-card--brand" role="listitem">
+                        <article class="stat-card stat-card--brand">
                             <div class="stat-card__icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 12h12"/></svg>
                             </div>
@@ -296,7 +317,7 @@
                                 <span class="stat-card__label">Tổng thẻ</span>
                             </div>
                         </article>
-                        <article class="stat-card stat-card--teal" role="listitem">
+                        <article class="stat-card stat-card--teal">
                             <div class="stat-card__icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                             </div>
@@ -305,7 +326,7 @@
                                 <span class="stat-card__label">Đã học</span>
                             </div>
                         </article>
-                        <article class="stat-card stat-card--amber" role="listitem">
+                        <article class="stat-card stat-card--amber">
                             <div class="stat-card__icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                             </div>
@@ -366,8 +387,8 @@
                                 <input type="search" id="vocab-search" class="input" placeholder="Tìm từ vựng... (Ctrl+K)" aria-label="Tìm từ vựng">
                             </div>
                         </div>
-                        <div class="vocab-grid-wrapper" id="vocab-grid-wrapper" role="list" aria-label="Danh sách từ vựng">
-                            <div class="vocab-grid" id="vocab-grid"></div>
+                        <div class="vocab-grid-wrapper" id="vocab-grid-wrapper">
+                            <div class="vocab-grid" id="vocab-grid" role="list" aria-label="Danh sách từ vựng"></div>
                         </div>
                         <div class="empty-state hidden" id="vocab-empty-state" aria-live="polite">
                             <div class="empty-state__illustration-wrapper" aria-hidden="true"></div>
@@ -391,41 +412,41 @@
                     <section class="settings-section">
                         <h2 class="settings-title">Giao diện</h2>
                         <div class="setting-row">
-                            <div class="setting-info">
-                                <h3>Chế độ màu</h3>
-                                <p>Chọn giao diện sáng, tối hoặc theo hệ thống</p>
-                            </div>
-                            <div class="theme-options" role="radiogroup" aria-label="Chế độ màu">
-                                <label class="theme-card" data-theme="light">
-                                    <input type="radio" name="theme" value="light" id="theme-light">
-                                    <div class="theme-card__preview" aria-hidden="true">
-                                        <div class="theme-mini light"></div>
-                                    </div>
-                                    <span class="theme-card__label">Sáng</span>
-                                </label>
-                                <label class="theme-card" data-theme="dark">
-                                    <input type="radio" name="theme" value="dark" id="theme-dark">
-                                    <div class="theme-card__preview" aria-hidden="true">
-                                        <div class="theme-mini dark"></div>
-                                    </div>
-                                    <span class="theme-card__label">Tối</span>
-                                </label>
-                                <label class="theme-card" data-theme="system">
-                                    <input type="radio" name="theme" value="system" id="theme-system" checked>
-                                    <div class="theme-card__preview" aria-hidden="true">
-                                        <div class="theme-mini system"></div>
-                                    </div>
-                                    <span class="theme-card__label">Hệ thống</span>
-                                </label>
-                            </div>
+                            <fieldset class="setting-fieldset">
+                                <legend>Chế độ màu</legend>
+                                <p class="setting-desc">Chọn giao diện sáng, tối hoặc theo hệ thống</p>
+                                <div class="theme-options" role="radiogroup" aria-label="Chế độ màu">
+                                    <label class="theme-card" data-theme="light">
+                                        <input type="radio" name="theme" value="light" id="theme-light" aria-label="Sáng">
+                                        <div class="theme-card__preview" aria-hidden="true">
+                                            <div class="theme-mini light"></div>
+                                        </div>
+                                        <span class="theme-card__label">Sáng</span>
+                                    </label>
+                                    <label class="theme-card" data-theme="dark">
+                                        <input type="radio" name="theme" value="dark" id="theme-dark" aria-label="Tối">
+                                        <div class="theme-card__preview" aria-hidden="true">
+                                            <div class="theme-mini dark"></div>
+                                        </div>
+                                        <span class="theme-card__label">Tối</span>
+                                    </label>
+                                    <label class="theme-card" data-theme="system">
+                                        <input type="radio" name="theme" value="system" id="theme-system" checked aria-label="Hệ thống">
+                                        <div class="theme-card__preview" aria-hidden="true">
+                                            <div class="theme-mini system"></div>
+                                        </div>
+                                        <span class="theme-card__label">Hệ thống</span>
+                                    </label>
+                                </div>
+                            </fieldset>
                         </div>
                         <div class="setting-row">
                             <div class="setting-info">
                                 <h3>Gọn thanh bên</h3>
                                 <p>Thu gọn sidebar chỉ hiển thị icon</p>
                             </div>
-                            <label class="toggle" role="switch" aria-label="Gọn thanh bên">
-                                <input type="checkbox" id="sidebar-collapsed">
+                            <label class="toggle" aria-label="Gọn thanh bên">
+                                <input type="checkbox" id="sidebar-collapsed" role="switch">
                                 <span class="toggle__track" aria-hidden="true">
                                     <span class="toggle__thumb"></span>
                                 </span>
@@ -460,8 +481,8 @@
                                 <h3>Âm thanh hoàn thành</h3>
                                 <p>Phát âm khi hoàn thành ôn tập</p>
                             </div>
-                            <label class="toggle" role="switch" aria-label="Âm thanh hoàn thành">
-                                <input type="checkbox" id="completion-sound" checked>
+                            <label class="toggle" aria-label="Âm thanh hoàn thành">
+                                <input type="checkbox" id="completion-sound" checked role="switch">
                                 <span class="toggle__track" aria-hidden="true">
                                     <span class="toggle__thumb"></span>
                                 </span>
