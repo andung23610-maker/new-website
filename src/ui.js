@@ -867,7 +867,7 @@ async function deleteFolderWithConfirm(folderId) {
     showToast(`Đã xóa thư mục "${folder.name}"`, 'success');
     const tree = state.getFolderTree();
     renderFolderTree(tree, lastOnSelect);
-    updateVocabTableForFolder('uncategorized');
+    updateVocabGridForFolder('uncategorized');
   }
 }
 
@@ -1171,7 +1171,7 @@ export function bindMoveFolderModal(handlers) {
   }
 }
 
-export function updateVocabTableForFolder(folderId) {
+export function updateVocabGridForFolder(folderId) {
   let cards;
   if (folderId === 'uncategorized') {
     cards = state.getAllCards();

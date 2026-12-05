@@ -329,7 +329,7 @@ function openEditVocabModal(cardId) {
 
     state.updateCard(cardId, { front, back, tags });
     ui.showToast('Đã cập nhật từ vựng', 'success');
-    ui.updateVocabTableForFolder(currentFolderId);
+    ui.updateVocabGridForFolder(currentFolderId);
     ui.updateSidebarStats();
     state.buildReviewQueue();
     closeModal();
@@ -341,7 +341,7 @@ function deleteVocabById(cardId) {
 
   state.deleteCard(cardId);
   ui.showToast('Đã xóa từ vựng', 'success');
-  ui.updateVocabTableForFolder(currentFolderId);
+  ui.updateVocabGridForFolder(currentFolderId);
   ui.updateSidebarStats();
   state.buildReviewQueue();
 }
@@ -381,7 +381,7 @@ function bindFolderEvents() {
         ui.renderFolderTree(tree, onFolderSelect);
         // If moving current folder, update view
         if (currentFolderId === folderId) {
-          ui.updateVocabTableForFolder(currentFolderId);
+          ui.updateVocabGridForFolder(currentFolderId);
         }
       } else {
         ui.showToast('Không thể di chuyển thư mục (không thể di chuyển vào chính nó hoặc con cháu)', 'warning');
@@ -398,7 +398,7 @@ function bindFolderEvents() {
 function onFolderSelect(folderId) {
   currentFolderId = folderId;
   ui.setCurrentFolderTitle(folderId);
-  ui.updateVocabTableForFolder(folderId);
+  ui.updateVocabGridForFolder(folderId);
 
   // Update active state in tree
   document.querySelectorAll('.vocab-folder-node').forEach(btn => {
@@ -951,7 +951,7 @@ function bindMoveEvents() {
       const targetFolder = state.getFolder(targetFolderId);
       const folderName = targetFolder ? targetFolder.name : 'gốc';
       ui.showToast(`Đã di chuyển ${cardIds.length} từ vựng đến "${folderName}"`, 'success');
-      ui.updateVocabTableForFolder(currentFolderId);
+      ui.updateVocabGridForFolder(currentFolderId);
       ui.updateSidebarStats();
     }
   });

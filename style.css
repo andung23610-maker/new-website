@@ -1675,14 +1675,6 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .vocab-card {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
-}
-
 .vocab-card:hover {
   box-shadow: var(--shadow-lip-sm), var(--elev-2);
   border-color: var(--brand-300);
@@ -1719,8 +1711,8 @@ body {
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
-  color: var(--brand-600);
-  background: var(--brand-50);
+  color: var(--brand-700);
+  background: var(--brand-100);
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-pill);
   white-space: nowrap;
@@ -1728,7 +1720,7 @@ body {
   margin-top: var(--space-1);
 }
 [data-theme="dark"] .vocab-card__pronunciation {
-  color: var(--brand-400);
+  color: var(--brand-300);
   background: rgba(16, 185, 129, 0.15);
 }
 
@@ -1764,14 +1756,14 @@ body {
 .vocab-card__tag {
   font-size: var(--text-xs);
   font-weight: var(--weight-medium);
-  color: var(--brand-700);
+  color: var(--brand-800);
   background: var(--brand-100);
   padding: var(--space-1) var(--space-2.5);
   border-radius: var(--radius-full);
   white-space: nowrap;
 }
 [data-theme="dark"] .vocab-card__tag {
-  color: var(--brand-300);
+  color: var(--brand-200);
   background: rgba(16, 185, 129, 0.2);
 }
 
@@ -1794,7 +1786,7 @@ body {
 }
 
 .vocab-card__meta-label {
-  color: var(--fg-muted);
+  color: var(--fg-tertiary);
   font-weight: var(--weight-normal);
 }
 
