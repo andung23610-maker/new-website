@@ -368,20 +368,26 @@
                                 <p>Chọn giao diện sáng, tối hoặc theo hệ thống</p>
                             </div>
                             <div class="theme-options" role="radiogroup" aria-label="Chế độ màu">
-                                <label class="theme-option">
+                                <label class="theme-card" data-theme="light">
                                     <input type="radio" name="theme" value="light" id="theme-light">
-                                    <span class="theme-option__preview light" aria-hidden="true"></span>
-                                    <span class="theme-option__label">Sáng</span>
+                                    <div class="theme-card__preview" aria-hidden="true">
+                                        <div class="theme-mini light"></div>
+                                    </div>
+                                    <span class="theme-card__label">Sáng</span>
                                 </label>
-                                <label class="theme-option">
+                                <label class="theme-card" data-theme="dark">
                                     <input type="radio" name="theme" value="dark" id="theme-dark">
-                                    <span class="theme-option__preview dark" aria-hidden="true"></span>
-                                    <span class="theme-option__label">Tối</span>
+                                    <div class="theme-card__preview" aria-hidden="true">
+                                        <div class="theme-mini dark"></div>
+                                    </div>
+                                    <span class="theme-card__label">Tối</span>
                                 </label>
-                                <label class="theme-option">
+                                <label class="theme-card" data-theme="system">
                                     <input type="radio" name="theme" value="system" id="theme-system" checked>
-                                    <span class="theme-option__preview system" aria-hidden="true"></span>
-                                    <span class="theme-option__label">Hệ thống</span>
+                                    <div class="theme-card__preview" aria-hidden="true">
+                                        <div class="theme-mini system"></div>
+                                    </div>
+                                    <span class="theme-card__label">Hệ thống</span>
                                 </label>
                             </div>
                         </div>
@@ -390,9 +396,11 @@
                                 <h3>Gọn thanh bên</h3>
                                 <p>Thu gọn sidebar chỉ hiển thị icon</p>
                             </div>
-                            <label class="toggle">
-                                <input type="checkbox" id="sidebar-collapsed" role="switch">
-                                <span class="toggle__thumb"></span>
+                            <label class="toggle" role="switch" aria-label="Gọn thanh bên">
+                                <input type="checkbox" id="sidebar-collapsed">
+                                <span class="toggle__track" aria-hidden="true">
+                                    <span class="toggle__thumb"></span>
+                                </span>
                             </label>
                         </div>
                     </section>
@@ -404,23 +412,31 @@
                                 <h3>Giới hạn thẻ mới/ngày</h3>
                                 <p>Số thẻ mới tối đa được giới thiệu mỗi ngày</p>
                             </div>
-                            <input type="number" id="daily-new-limit" class="input input--sm" value="20" min="1" max="100" aria-label="Giới hạn thẻ mới/ngày">
+                            <div class="slider-with-value">
+                                <input type="range" id="daily-new-limit" class="slider" min="1" max="100" value="20" aria-label="Giới hạn thẻ mới/ngày">
+                                <output class="slider__value" id="daily-new-limit-value" for="daily-new-limit">20</output>
+                            </div>
                         </div>
                         <div class="setting-row">
                             <div class="setting-info">
                                 <h3>Giới hạn ôn tập/ngày</h3>
                                 <p>Số thẻ ôn tập tối đa mỗi ngày</p>
                             </div>
-                            <input type="number" id="daily-review-limit" class="input input--sm" value="100" min="1" max="500" aria-label="Giới hạn ôn tập/ngày">
+                            <div class="slider-with-value">
+                                <input type="range" id="daily-review-limit" class="slider" min="1" max="500" value="100" aria-label="Giới hạn ôn tập/ngày">
+                                <output class="slider__value" id="daily-review-limit-value" for="daily-review-limit">100</output>
+                            </div>
                         </div>
                         <div class="setting-row">
                             <div class="setting-info">
                                 <h3>Âm thanh hoàn thành</h3>
                                 <p>Phát âm khi hoàn thành ôn tập</p>
                             </div>
-                            <label class="toggle">
-                                <input type="checkbox" id="completion-sound" checked role="switch">
-                                <span class="toggle__thumb"></span>
+                            <label class="toggle" role="switch" aria-label="Âm thanh hoàn thành">
+                                <input type="checkbox" id="completion-sound" checked>
+                                <span class="toggle__track" aria-hidden="true">
+                                    <span class="toggle__thumb"></span>
+                                </span>
                             </label>
                         </div>
                     </section>
@@ -432,31 +448,57 @@
                                 <h3>Chọn giọng</h3>
                                 <p>Giọng đọc mặc định cho phát âm</p>
                             </div>
-                            <select id="tts-voice-select" class="input" aria-label="Chọn giọng đọc"></select>
+                            <div class="voice-selector">
+                                <select id="tts-voice-select" class="input" aria-label="Chọn giọng đọc"></select>
+                                <button class="btn btn--ghost btn--icon" id="test-voice-btn" aria-label="Thử giọng đọc" title="Thử giọng (Space)">
+                                    <svg class="voice-waveform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <line x1="4" y1="12" x2="4" y2="20" stroke-dasharray="4 4"/>
+                                        <line x1="8" y1="8" x2="8" y2="16" stroke-dasharray="4 4"/>
+                                        <line x1="12" y1="4" x2="12" y2="20" stroke-dasharray="4 4"/>
+                                        <line x1="16" y1="8" x2="16" y2="16" stroke-dasharray="4 4"/>
+                                        <line x1="20" y1="12" x2="20" y2="20" stroke-dasharray="4 4"/>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                         <div class="setting-row">
                             <div class="setting-info">
                                 <h3>Tốc độ đọc</h3>
                                 <p>Điều chỉnh tốc độ phát âm</p>
                             </div>
-                            <input type="range" id="tts-rate" class="input input--range" min="0.5" max="1.5" step="0.05" value="0.85" aria-label="Tốc độ đọc">
-                            <span class="range-value" id="tts-rate-value">0.85x</span>
+                            <div class="slider-with-value">
+                                <input type="range" id="tts-rate" class="slider" min="0.5" max="1.5" step="0.05" value="0.85" aria-label="Tốc độ đọc">
+                                <output class="slider__value" id="tts-rate-value" for="tts-rate">0.85x</output>
+                            </div>
                         </div>
-                        <button class="btn btn--secondary" id="test-voice-btn" aria-label="Thử giọng đọc">Thử giọng</button>
                     </section>
 
                     <section class="settings-section">
                         <h2 class="settings-title">Dữ liệu</h2>
                         <div class="setting-actions">
-                            <button class="btn btn--secondary" id="export-json-btn" aria-label="Xuất dữ liệu JSON">Xuất JSON</button>
-                            <button class="btn btn--secondary" id="export-csv-btn" aria-label="Xuất dữ liệu CSV">Xuất CSV</button>
-                            <button class="btn btn--secondary" id="export-anki-btn" aria-label="Xuất bộ thẻ Anki (.apkg)">Xuất Anki</button>
-                        </div>
-                        <div class="setting-actions">
-                            <label class="btn btn--secondary" aria-label="Nhập dữ liệu JSON">
+                            <button class="btn btn--icon btn--secondary" id="export-json-btn" aria-label="Xuất dữ liệu JSON" title="Xuất JSON">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            </button>
+                            <button class="btn btn--icon btn--secondary" id="export-csv-btn" aria-label="Xuất dữ liệu CSV" title="Xuất CSV">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+                            </button>
+                            <button class="btn btn--icon btn--secondary" id="export-anki-btn" aria-label="Xuất bộ thẻ Anki (.apkg)" title="Xuất Anki">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 12h12"/><polyline points="10 8 12 10 14 8"/></svg>
+                            </button>
+                            <label class="btn btn--icon btn--secondary" aria-label="Nhập dữ liệu JSON/CSV">
                                 <input type="file" id="import-file" accept=".json,.csv" hidden aria-label="Chọn file nhập">
-                                Nhập file
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" title="Nhập file"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                             </label>
+                        </div>
+                    </section>
+
+                    <section class="settings-section settings-section--danger">
+                        <h2 class="settings-title">Vùng nguy hiểm</h2>
+                        <div class="setting-row danger-row">
+                            <div class="setting-info">
+                                <h3>Xóa tất cả dữ liệu</h3>
+                                <p>Xóa vĩnh viễn mọi thẻ, thư mục, lịch sử ôn tập và cài đặt. Không thể hoàn tác.</p>
+                            </div>
                             <button class="btn btn--danger" id="clear-data-btn" aria-label="Xóa tất cả dữ liệu">Xóa tất cả</button>
                         </div>
                     </section>
@@ -492,7 +534,9 @@
         <div class="dict-modal__content">
             <header class="dict-modal__header">
                 <h2 id="dict-modal-title">Tra từ điển</h2>
-                <button class="dict-modal__close" aria-label="Đóng">&times;</button>
+                <button class="dict-modal__close" aria-label="Đóng">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
             </header>
             <div class="dict-modal__body">
                 <div class="dict-search">
@@ -510,7 +554,9 @@
         <div class="folder-modal__content">
             <header class="folder-modal__header">
                 <h2 id="folder-modal-title">Tạo thư mục mới</h2>
-                <button class="folder-modal__close" aria-label="Đóng">&times;</button>
+                <button class="folder-modal__close" aria-label="Đóng">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
             </header>
             <div class="folder-modal__body">
                 <form id="folder-form">
@@ -545,7 +591,9 @@
                         <p class="move-modal__info" id="move-modal-info"></p>
                     </div>
                 </div>
-                <button class="move-modal__close" aria-label="Đóng">&times;</button>
+                <button class="move-modal__close" aria-label="Đóng">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
             </header>
             <div class="move-modal__body">
                 <p class="move-modal__label">Chọn thư mục đích</p>
@@ -572,7 +620,9 @@
                         <p class="move-folder-modal__info">Chọn thư mục cha mới</p>
                     </div>
                 </div>
-                <button class="move-folder-modal__close" aria-label="Đóng">&times;</button>
+                <button class="move-folder-modal__close" aria-label="Đóng">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
             </header>
             <div class="move-folder-modal__body">
                 <p class="move-folder-modal__label">Chọn thư mục đích</p>
@@ -581,6 +631,39 @@
             <footer class="move-folder-modal__actions">
                 <button type="button" class="btn btn--ghost" id="move-folder-cancel-btn">Hủy</button>
                 <button type="button" class="btn btn--primary" id="move-folder-confirm-btn">Di chuyển</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Danger Zone Confirmation Modal -->
+    <div class="danger-modal hidden" id="danger-modal" role="dialog" aria-modal="true" aria-labelledby="danger-modal-title">
+        <div class="danger-modal__backdrop"></div>
+        <div class="danger-modal__content">
+            <header class="danger-modal__header">
+                <div class="danger-modal__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <h2 id="danger-modal-title">Xóa tất cả dữ liệu?</h2>
+                <button class="danger-modal__close" aria-label="Đóng">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </header>
+            <div class="danger-modal__body">
+                <p class="danger-modal__warning">Hành động này sẽ xóa vĩnh viễn:</p>
+                <ul class="danger-modal__list">
+                    <li>Tất cả thẻ từ vựng và thư mục</li>
+                    <li>Lịch sử ôn tập và thống kê</li>
+                    <li>Cài đặt cá nhân hóa</li>
+                </ul>
+                <p class="danger-modal__note">Không thể hoàn tác. Hãy chắc chắn trước khi tiếp tục.</p>
+                <div class="danger-modal__confirm">
+                    <label for="danger-confirm-input" class="visually-hidden">Gõ "XÓA" để xác nhận</label>
+                    <input type="text" id="danger-confirm-input" class="input input--mono" placeholder='Gõ "XÓA"' aria-label="Gõ XÓA để xác nhận xóa tất cả dữ liệu" autocomplete="off" maxlength="3">
+                </div>
+            </div>
+            <footer class="danger-modal__actions">
+                <button type="button" class="btn btn--ghost" id="danger-cancel-btn">Hủy</button>
+                <button type="button" class="btn btn--danger" id="danger-confirm-btn" disabled>Xóa tất cả</button>
             </footer>
         </div>
     </div>

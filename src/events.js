@@ -913,15 +913,16 @@ function handleImport(event) {
 }
 
 function handleClearData() {
-  if (confirm('⚠️ Xóa TẤT CẢ dữ liệu? Hành động này không thể hoàn tác!')) {
-    state.clearAllData();
-    ui.showToast('Đã xóa tất cả dữ liệu', 'success');
-    ui.renderEditor();
-    ui.renderPreview();
-    ui.updateSidebarStats();
-    state.buildReviewQueue();
-    ui.renderReview();
-    ui.renderStats();
+  // Open danger modal instead of native confirm
+  // The modal's onClearData handler will execute the deletion
+  const dangerModal = document.getElementById('danger-modal');
+  if (dangerModal) {
+    dangerModal.classList.remove('hidden');
+    // Focus the confirmation input
+    setTimeout(() => {
+      const input = document.getElementById('danger-confirm-input');
+      if (input) input.focus();
+    }, 50);
   }
 }
 
