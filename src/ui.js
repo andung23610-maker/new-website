@@ -4,6 +4,7 @@
 import { state } from './state.js';
 import { tts } from './tts.js';
 import { calculateNextInterval } from './scheduler.js';
+import * as Illustrations from './illustrations.js';
 
 // DOM element references
 let elements = {};
@@ -37,6 +38,8 @@ export function initUIElements() {
     previewCards: document.getElementById('preview-cards'),
     saveCardsBtn: document.getElementById('save-cards-btn'),
     previewSpeak: document.getElementById('preview-speak'),
+    documentsEmptyState: document.getElementById('documents-empty-state'),
+    documentsEmptyCta: document.getElementById('documents-empty-cta'),
 
     // View: Flashcards
     viewFlashcards: document.getElementById('view-flashcards'),
@@ -62,6 +65,8 @@ export function initUIElements() {
     intervalGood: document.getElementById('interval-good'),
     intervalEasy: document.getElementById('interval-easy'),
     progressRingFg: document.querySelector('.progress-ring__fg'),
+    flashcardsEmptyState: document.getElementById('flashcards-empty-state'),
+    flashcardsEmptyCta: document.getElementById('flashcards-empty-cta'),
 
     // View: Stats
     viewStats: document.getElementById('view-stats'),
@@ -77,6 +82,8 @@ export function initUIElements() {
     progressRingFgLarge: document.querySelector('.progress-ring__fg-large'),
     weeklyChart: document.getElementById('weekly-chart'),
     heatmap: document.getElementById('heatmap'),
+    statsEmptyState: document.getElementById('stats-empty-state'),
+    statsEmptyCta: document.getElementById('stats-empty-cta'),
 
     // View: Vocabulary
     viewVocabulary: document.getElementById('view-vocabulary'),
@@ -155,6 +162,32 @@ export function initUIElements() {
     dangerConfirmBtn: document.getElementById('danger-confirm-btn'),
     dangerCancelBtn: document.getElementById('danger-cancel-btn')
   };
+
+  // Initialize empty state illustrations
+  initEmptyStateIllustrations();
+}
+
+function initEmptyStateIllustrations() {
+  // Documents empty state
+  if (elements.documentsEmptyState) {
+    const wrapper = elements.documentsEmptyState.querySelector('.empty-state__illustration-wrapper');
+    if (wrapper) wrapper.innerHTML = Illustrations.getIllustration('documents');
+  }
+  // Flashcards empty state
+  if (elements.flashcardsEmptyState) {
+    const wrapper = elements.flashcardsEmptyState.querySelector('.empty-state__illustration-wrapper');
+    if (wrapper) wrapper.innerHTML = Illustrations.getIllustration('flashcards');
+  }
+  // Vocabulary empty state
+  if (elements.vocabEmptyState) {
+    const wrapper = elements.vocabEmptyState.querySelector('.empty-state__illustration-wrapper');
+    if (wrapper) wrapper.innerHTML = Illustrations.getIllustration('vocabulary');
+  }
+  // Stats empty state
+  if (elements.statsEmptyState) {
+    const wrapper = elements.statsEmptyState.querySelector('.empty-state__illustration-wrapper');
+    if (wrapper) wrapper.innerHTML = Illustrations.getIllustration('stats');
+  }
 }
 
 // ----- Toast System -----
@@ -353,17 +386,15 @@ function parseCardsFromText(text) {
 export function renderPreview() {
   if (!elements.previewCards) return;
   const cards = parseCardsFromText(state.getEditorContent());
+  const emptyState = elements.documentsEmptyState;
 
   if (cards.length === 0) {
-    elements.previewCards.innerHTML = `
-      <div class="empty-state">
-        <svg class="empty-state__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 12h12"/></svg>
-        <h3 class="empty-state__title">Chưa có thẻ nào</h3>
-        <p class="empty-state__desc">Viết nội dung ở khung soạn thảo bên cạnh. Dùng <kbd>&gt;&gt;</kbd> cho mặt trước, <kbd>&lt;&lt;</kbd> cho mặt sau.</p>
-      </div>
-    `;
+    elements.previewCards.innerHTML = '';
+    if (emptyState) emptyState.classList.remove('hidden');
     return;
   }
+
+  if (emptyState) emptyState.classList.add('hidden');
 
   elements.previewCards.innerHTML = cards.map((card, i) => {
     const pronunciation = extractPronunciation(card.back);
@@ -460,21 +491,24 @@ export function renderReview() {
   // Update progress ring
   updateProgressRing(progress.current || 0, progress.total || 0);
 
+  const flashcardsEmptyState = elements.flashcardsEmptyState;
+  const reviewFlashcard = elements.reviewFlashcard;
+
   if (!card) {
-    if (elements.reviewWord) elements.reviewWord.textContent = 'Chưa có thẻ đến hạn';
-    if (elements.reviewMeaningVn) elements.reviewMeaningVn.textContent = 'Hãy thêm thẻ trong tab Tài liệu';
-    if (elements.reviewMeaningEn) elements.reviewMeaningEn.textContent = '';
-    if (elements.reviewExample) elements.reviewExample.textContent = '';
-    if (elements.reviewTags) elements.reviewTags.innerHTML = '';
-    if (elements.reviewPronunciation) elements.reviewPronunciation.textContent = '';
-    if (elements.reviewFlashcard) elements.reviewFlashcard.classList.remove('flipped');
-    if (elements.reviewCardBack) elements.reviewCardBack.setAttribute('aria-hidden', 'true');
-    if (elements.reviewCardFront) elements.reviewCardFront.setAttribute('aria-hidden', 'false');
-    if (elements.reviewFlashcard) elements.reviewFlashcard.setAttribute('aria-pressed', 'false');
+    // Show empty state, hide flashcard
+    if (flashcardsEmptyState) flashcardsEmptyState.classList.remove('hidden');
+    if (reviewFlashcard) reviewFlashcard.style.display = 'none';
+    if (elements.reviewGradeBar) elements.reviewGradeBar.style.display = 'none';
+    if (elements.reviewShortcuts) elements.reviewShortcuts.style.display = 'none';
     setReviewActionsDisabled(true);
     return;
   }
 
+  // Hide empty state, show flashcard
+  if (flashcardsEmptyState) flashcardsEmptyState.classList.add('hidden');
+  if (reviewFlashcard) reviewFlashcard.style.display = '';
+  if (elements.reviewGradeBar) elements.reviewGradeBar.style.display = '';
+  if (elements.reviewShortcuts) elements.reviewShortcuts.style.display = '';
   setReviewActionsDisabled(false);
 
   // Front face
@@ -639,6 +673,19 @@ export function bindFilterButtons(handler) {
 export function renderStats() {
   const stats = state.getStats();
   const dueCount = state.getDueCards().length;
+  const statsEmptyState = elements.statsEmptyState;
+  const statsDashboard = document.querySelector('.stats-dashboard');
+
+  // Show empty state if no cards at all
+  if (stats.totalCards === 0) {
+    if (statsEmptyState) statsEmptyState.classList.remove('hidden');
+    if (statsDashboard) statsDashboard.style.display = 'none';
+    return;
+  }
+
+  // Hide empty state, show dashboard
+  if (statsEmptyState) statsEmptyState.classList.add('hidden');
+  if (statsDashboard) statsDashboard.style.display = '';
 
   // Animate metric cards with count-up
   animateCountUp(elements.statTotalCards, stats.totalCards);

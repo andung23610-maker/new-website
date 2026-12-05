@@ -136,10 +136,17 @@
                             </div>
                         </div>
                         <div class="preview-cards" id="preview-cards" role="list" aria-label="Danh sách thẻ xem trước">
-                            <div class="empty-state">
-                                <svg class="empty-state__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 12h12"/></svg>
+                            <div class="empty-state" id="documents-empty-state" aria-live="polite">
+                                <div class="empty-state__illustration-wrapper" aria-hidden="true"></div>
                                 <h3 class="empty-state__title">Chưa có thẻ nào</h3>
                                 <p class="empty-state__desc">Viết nội dung ở khung soạn thảo bên cạnh. Dùng <kbd>&gt;&gt;</kbd> cho mặt trước, <kbd>&lt;&lt;</kbd> cho mặt sau.</p>
+                                <div class="empty-state__actions">
+                                    <button class="btn btn--primary" id="documents-empty-cta" aria-label="Tạo thẻ đầu tiên (Ctrl+N)">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                        <span>Tạo thẻ đầu tiên</span>
+                                    </button>
+                                    <span class="empty-state__hint"><kbd>Ctrl+N</kbd> để mở soạn thảo nhanh</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -191,6 +198,19 @@
                                     <div class="review-card-tags" id="review-tags" aria-label="Thẻ từ vựng"></div>
                                     <p class="review-card-hint" id="review-back-hint" aria-hidden="true">Chấm điểm: <kbd>1</kbd> Lại · <kbd>2</kbd> Khó · <kbd>3</kbd> Tốt · <kbd>4</kbd> Dễ</p>
                                 </div>
+                            </div>
+                        </div>
+                        <!-- Empty state for flashcards (no due cards) -->
+                        <div class="empty-state hidden" id="flashcards-empty-state" aria-live="polite">
+                            <div class="empty-state__illustration-wrapper" aria-hidden="true"></div>
+                            <h3 class="empty-state__title">Không có thẻ đến hạn</h3>
+                            <p class="empty-state__desc">Tất cả thẻ đã được ôn tập. Hãy quay lại sau hoặc chuyển sang bộ lọc "Mới" để học thẻ mới.</p>
+                            <div class="empty-state__actions">
+                                <button class="btn btn--primary" id="flashcards-empty-cta" aria-label="Tạo thẻ mới (Ctrl+N)">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                    <span>Tạo thẻ mới</span>
+                                </button>
+                                <span class="empty-state__hint"><kbd>Ctrl+2</kbd> chuyển sang tab Tài liệu</span>
                             </div>
                         </div>
                     </div>
@@ -307,6 +327,19 @@
                             <div class="heatmap" id="heatmap" role="img" aria-label="Heatmap năm hiện tại"></div>
                         </section>
                     </div>
+                    <!-- Empty state for stats (no data) -->
+                    <div class="empty-state hidden" id="stats-empty-state" aria-live="polite">
+                        <div class="empty-state__illustration-wrapper" aria-hidden="true"></div>
+                        <h3 class="empty-state__title">Chưa có dữ liệu thống kê</h3>
+                        <p class="empty-state__desc">Bắt đầu ôn tập để xem tiến độ, tỷ lệ nhớ và chuỗi ngày. Dữ liệu sẽ xuất hiện sau lần ôn tập đầu tiên.</p>
+                        <div class="empty-state__actions">
+                            <button class="btn btn--primary" id="stats-empty-cta" aria-label="Bắt đầu ôn tập (Ctrl+3)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                                <span>Bắt đầu ôn tập</span>
+                            </button>
+                            <span class="empty-state__hint"><kbd>Ctrl+3</kbd> chuyển sang tab Học thẻ</span>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -336,13 +369,8 @@
                         <div class="vocab-grid-wrapper" id="vocab-grid-wrapper" role="list" aria-label="Danh sách từ vựng">
                             <div class="vocab-grid" id="vocab-grid"></div>
                         </div>
-                        <div class="empty-state hidden" id="vocab-empty-state">
-                            <svg class="empty-state__illustration" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                <rect x="10" y="20" width="100" height="80" rx="8" stroke="currentColor" stroke-width="2" opacity="0.3"/>
-                                <path d="M30 50h60M30 65h45M30 80h30" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
-                                <circle cx="90" cy="35" r="15" stroke="currentColor" stroke-width="2" opacity="0.3"/>
-                                <path d="M85 35h10M90 30v10" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
-                            </svg>
+                        <div class="empty-state hidden" id="vocab-empty-state" aria-live="polite">
+                            <div class="empty-state__illustration-wrapper" aria-hidden="true"></div>
                             <h3 class="empty-state__title">Chưa có từ vựng nào</h3>
                             <p class="empty-state__desc">Bắt đầu bằng cách thêm từ đầu tiên vào bộ học.</p>
                             <div class="empty-state__actions">

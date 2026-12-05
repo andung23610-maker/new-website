@@ -2204,6 +2204,18 @@ body {
   color: var(--fg-muted);
   opacity: 0.4;
   margin-bottom: var(--space-6);
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .empty-state__illustration {
+    animation: none;
+  }
 }
 
 .empty-state__title {

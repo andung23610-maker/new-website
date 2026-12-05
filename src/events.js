@@ -117,6 +117,47 @@ function bindHeaderEvents() {
 
   // Header scroll hide
   ui.initHeaderScrollHide();
+
+  // Bind empty state CTA buttons
+  bindEmptyStateCTAs();
+}
+
+function bindEmptyStateCTAs() {
+  // Documents empty state CTA
+  const documentsEmptyCta = document.getElementById('documents-empty-cta');
+  if (documentsEmptyCta) {
+    documentsEmptyCta.addEventListener('click', () => {
+      state.setEditorContent('');
+      state.markEditorSaved();
+      ui.renderEditor();
+      ui.renderPreview();
+      // Already in documents view, just focus editor
+      const textarea = document.getElementById('editor-textarea');
+      textarea?.focus();
+    });
+  }
+
+  // Flashcards empty state CTA
+  const flashcardsEmptyCta = document.getElementById('flashcards-empty-cta');
+  if (flashcardsEmptyCta) {
+    flashcardsEmptyCta.addEventListener('click', () => {
+      state.setEditorContent('');
+      state.markEditorSaved();
+      ui.renderEditor();
+      ui.renderPreview();
+      showViewWrapper('documents');
+    });
+  }
+
+  // Stats empty state CTA
+  const statsEmptyCta = document.getElementById('stats-empty-cta');
+  if (statsEmptyCta) {
+    statsEmptyCta.addEventListener('click', () => {
+      showViewWrapper('flashcards');
+    });
+  }
+
+  // Vocab empty state CTA (already handled in bindVocabularyEvents)
 }
 
 function bindEditorEvents() {
