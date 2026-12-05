@@ -227,46 +227,86 @@
 
             <!-- View: Stats -->
             <section class="view hidden" id="view-stats" role="tabpanel" aria-labelledby="stats-tab">
-                <div class="stats-grid">
-                    <article class="stat-card">
-                        <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/><polyline points="16 5 21 5 21 10"/></svg></div>
-                        <div class="stat-info">
-                            <p class="stat-value" id="stat-total-cards">0</p>
-                            <p class="stat-label">Tổng thẻ</p>
+                <div class="stats-dashboard">
+                    <!-- Hero: Retention Ring -->
+                    <section class="stat-hero" aria-labelledby="retention-title">
+                        <h2 id="retention-title" class="visually-hidden">Tỷ lệ nhớ</h2>
+                        <div class="progress-ring-large" role="img" aria-label="Tỷ lệ nhớ">
+                            <svg class="progress-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+                                <circle class="progress-ring__bg-large" cx="60" cy="60" r="54" stroke-width="8" fill="none"/>
+                                <circle class="progress-ring__fg-large" cx="60" cy="60" r="54" stroke-width="8" fill="none"
+                                        stroke-dasharray="339.29" stroke-dashoffset="339.29"
+                                        stroke-linecap="round" transform="rotate(-90 60 60)"/>
+                            </svg>
+                            <div class="progress-ring__center">
+                                <span class="progress-ring__percent" id="stat-retention-ring">0%</span>
+                                <span class="progress-ring__label-text">Tỷ lệ nhớ</span>
+                            </div>
                         </div>
-                    </article>
-                    <article class="stat-card">
-                        <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
-                        <div class="stat-info">
-                            <p class="stat-value" id="stat-learned-cards">0</p>
-                            <p class="stat-label">Đã học</p>
-                        </div>
-                    </article>
-                    <article class="stat-card">
-                        <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-                        <div class="stat-info">
-                            <p class="stat-value" id="stat-retention">0%</p>
-                            <p class="stat-label">Tỷ lệ nhớ</p>
-                        </div>
-                    </article>
-                    <article class="stat-card">
-                        <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-                        <div class="stat-info">
-                            <p class="stat-value" id="stat-streak">0</p>
-                            <p class="stat-label">Chuỗi ngày</p>
-                        </div>
-                    </article>
-                </div>
+                        <p class="stat-hero__desc" id="retention-desc">Tiếp tục ôn tập để cải thiện tỷ lệ nhớ</p>
+                    </section>
 
-                <div class="charts-row">
-                    <section class="chart-card">
-                        <h3 class="chart-title">Hoạt động 7 ngày gần đây</h3>
-                        <div class="weekly-chart" id="weekly-chart" role="img" aria-label="Biểu đồ cột ôn tập 7 ngày"></div>
+                    <!-- Streak Card -->
+                    <section class="stat-streak" aria-labelledby="streak-title">
+                        <h2 id="streak-title" class="visually-hidden">Chuỗi ngày ôn tập</h2>
+                        <div class="streak-card">
+                            <div class="streak-fire" aria-hidden="true">
+                                <svg class="fire-svg" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path class="fire-back" d="M16 28 C16 28 8 20 8 14 C8 8 12 4 16 4 C20 4 24 8 24 14 C24 20 16 28 16 28 Z" stroke="currentColor" stroke-width="2" fill="none"/>
+                                    <path class="fire-mid" d="M16 26 C16 26 10 19 10 14 C10 9 13 5.5 16 5.5 C19 5.5 22 9 22 14 C22 19 16 26 16 26 Z" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                                    <path class="fire-core" d="M16 24 C16 24 11 18 11 13.5 C11 9 14 6 16 6 C18 6 21 9 21 13.5 C21 18 16 24 16 24 Z" fill="currentColor"/>
+                                </svg>
+                            </div>
+                            <div class="streak-info">
+                                <span class="streak-number" id="stat-streak-fire">0</span>
+                                <span class="streak-label">ngày liên tiếp</span>
+                            </div>
+                            <p class="streak-desc" id="streak-desc">Hãy ôn tập hôm nay để duy trì chuỗi!</p>
+                        </div>
                     </section>
-                    <section class="chart-card">
-                        <h3 class="chart-title">Lịch ôn tập (Heatmap)</h3>
-                        <div class="heatmap" id="heatmap" role="img" aria-label="Heatmap năm hiện tại"></div>
-                    </section>
+
+                    <!-- 3 Metric Cards -->
+                    <div class="stats-grid" role="list" aria-label="Các chỉ số chính">
+                        <article class="stat-card stat-card--brand" role="listitem">
+                            <div class="stat-card__icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 12h12"/></svg>
+                            </div>
+                            <div class="stat-card__content">
+                                <span class="stat-card__value" id="stat-total-cards">0</span>
+                                <span class="stat-card__label">Tổng thẻ</span>
+                            </div>
+                        </article>
+                        <article class="stat-card stat-card--teal" role="listitem">
+                            <div class="stat-card__icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            </div>
+                            <div class="stat-card__content">
+                                <span class="stat-card__value" id="stat-learned-cards">0</span>
+                                <span class="stat-card__label">Đã học</span>
+                            </div>
+                        </article>
+                        <article class="stat-card stat-card--amber" role="listitem">
+                            <div class="stat-card__icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            </div>
+                            <div class="stat-card__content">
+                                <span class="stat-card__value" id="stat-due-cards">0</span>
+                                <span class="stat-card__label">Đến hạn</span>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="charts-row">
+                        <section class="chart-card" aria-labelledby="weekly-chart-title">
+                            <h3 id="weekly-chart-title" class="chart-title">Hoạt động 7 ngày gần đây</h3>
+                            <div class="weekly-chart" id="weekly-chart" role="img" aria-label="Biểu đồ cột ôn tập 7 ngày"></div>
+                        </section>
+                        <section class="chart-card" aria-labelledby="heatmap-title">
+                            <h3 id="heatmap-title" class="chart-title">Lịch ôn tập (Heatmap)</h3>
+                            <div class="heatmap" id="heatmap" role="img" aria-label="Heatmap năm hiện tại"></div>
+                        </section>
+                    </div>
                 </div>
             </section>
 

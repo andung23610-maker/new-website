@@ -69,6 +69,12 @@ export function initUIElements() {
     statLearnedCards: document.getElementById('stat-learned-cards'),
     statRetention: document.getElementById('stat-retention'),
     statStreak: document.getElementById('stat-streak'),
+    statRetentionRing: document.getElementById('stat-retention-ring'),
+    statStreakFire: document.getElementById('stat-streak-fire'),
+    statDueCards: document.getElementById('stat-due-cards'),
+    retentionDesc: document.getElementById('retention-desc'),
+    streakDesc: document.getElementById('streak-desc'),
+    progressRingFgLarge: document.querySelector('.progress-ring__fg-large'),
     weeklyChart: document.getElementById('weekly-chart'),
     heatmap: document.getElementById('heatmap'),
 
@@ -545,14 +551,127 @@ export function bindFilterButtons(handler) {
 // ----- Stats -----
 export function renderStats() {
   const stats = state.getStats();
+  const dueCount = state.getDueCards().length;
 
-  if (elements.statTotalCards) elements.statTotalCards.textContent = stats.totalCards;
-  if (elements.statLearnedCards) elements.statLearnedCards.textContent = stats.learnedCards;
+  // Animate metric cards with count-up
+  animateCountUp(elements.statTotalCards, stats.totalCards);
+  animateCountUp(elements.statLearnedCards, stats.learnedCards);
+  animateCountUp(elements.statDueCards, dueCount);
+  animateCountUp(elements.statStreakFire, stats.streak);
+
+  // Legacy elements (keep for compatibility)
   if (elements.statRetention) elements.statRetention.textContent = stats.retention + '%';
   if (elements.statStreak) elements.statStreak.textContent = stats.streak;
 
+  // Hero retention ring
+  animateRetentionRing(stats.retention);
+
+  // Streak description
+  updateStreakDesc(stats.streak);
+
+  // Retention description
+  updateRetentionDesc(stats.retention, stats.totalReviews);
+
+  // Charts
   renderWeeklyChart(stats.weeklyData);
   renderHeatmap(stats.heatmapData);
+}
+
+function animateCountUp(el, target, duration = 800) {
+  if (!el || target === 0) {
+    if (el) el.textContent = target;
+    return;
+  }
+  const start = 0;
+  const startTime = performance.now();
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function update(currentTime) {
+    if (prefersReduced) {
+      el.textContent = target;
+      return;
+    }
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    // Ease out cubic
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = Math.floor(start + (target - start) * eased);
+    el.textContent = current;
+    if (progress < 1) {
+      requestAnimationFrame(update);
+    } else {
+      el.textContent = target;
+    }
+  }
+  requestAnimationFrame(update);
+}
+
+function animateRetentionRing(retention) {
+  if (!elements.progressRingFgLarge) return;
+  const circumference = 2 * Math.PI * 54; // 339.29
+  const targetOffset = circumference * (1 - retention / 100);
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (elements.statRetentionRing) {
+    animateCountUp(elements.statRetentionRing, retention, 1000);
+  }
+
+  if (prefersReduced) {
+    elements.progressRingFgLarge.style.strokeDashoffset = targetOffset;
+    return;
+  }
+
+  // Animate with spring-like easing
+  const startOffset = circumference;
+  const startTime = performance.now();
+  const duration = 1200;
+
+  function update(currentTime) {
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    // Spring-like easing (cubic-bezier(0.16, 1, 0.3, 1) approximation)
+    const eased = progress * (2 - progress) * (1 + 0.3 * (1 - progress));
+    const currentOffset = startOffset + (targetOffset - startOffset) * eased;
+    elements.progressRingFgLarge.style.strokeDashoffset = currentOffset;
+    if (progress < 1) {
+      requestAnimationFrame(update);
+    } else {
+      elements.progressRingFgLarge.style.strokeDashoffset = targetOffset;
+    }
+  }
+  requestAnimationFrame(update);
+}
+
+function updateStreakDesc(streak) {
+  if (!elements.streakDesc) return;
+  if (streak === 0) {
+    elements.streakDesc.textContent = 'Hãy ôn tập hôm nay để bắt đầu chuỗi!';
+  } else if (streak === 1) {
+    elements.streakDesc.textContent = 'Khởi đầu tốt! Hãy duy trì nhé.';
+  } else if (streak < 7) {
+    elements.streakDesc.textContent = `${streak} ngày liên tiếp — đang xây dựng thói quen!`;
+  } else if (streak < 30) {
+    elements.streakDesc.textContent = `${streak} ngày — thói quen đã hình thành!`;
+  } else if (streak < 100) {
+    elements.streakDesc.textContent = `${streak} ngày — kỷ lục ấn tượng! 🔥`;
+  } else {
+    elements.streakDesc.textContent = `${streak} ngày — huyền thoại! 🏆`;
+  }
+}
+
+function updateRetentionDesc(retention, totalReviews) {
+  if (!elements.retentionDesc) return;
+  if (totalReviews === 0) {
+    elements.retentionDesc.textContent = 'Chưa có dữ liệu ôn tập. Hãy bắt đầu ngay!';
+  } else if (retention >= 95) {
+    elements.retentionDesc.textContent = 'Xuất sắc! Kiến thức đã định착 tốt.';
+  } else if (retention >= 85) {
+    elements.retentionDesc.textContent = 'Tốt! Tiếp tục ôn tập đều đặn nhé.';
+  } else if (retention >= 70) {
+    elements.retentionDesc.textContent = 'Cần cải thiện. Tăng cường ôn tập các thẻ khó.';
+  } else {
+    elements.retentionDesc.textContent = 'Tỷ lệ nhớ thấp. Tập trung ôn tập lại từ đầu.';
+  }
 }
 
 function renderWeeklyChart(weeklyData) {
