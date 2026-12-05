@@ -666,7 +666,12 @@ function showViewWrapper(view) {
   if (view === 'stats') ui.renderStats();
   if (view === 'settings') ui.renderSettings();
   if (view === 'flashcards') ui.renderReview();
-  if (view === 'vocabulary') ui.renderVocabularyList();
+  if (view === 'vocabulary') {
+    ui.renderVocabularyList();
+    const tree = state.getFolderTree();
+    ui.renderFolderTree(tree, onFolderSelect, onFolderToggle);
+    ui.setCurrentFolderTitle(currentFolderId);
+  }
 }
 
 function bindGlobalEvents() {
