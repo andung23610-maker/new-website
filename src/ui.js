@@ -3,6 +3,7 @@
 
 import { state } from './state.js';
 import { tts } from './tts.js';
+import { calculateNextInterval } from './scheduler.js';
 
 // DOM element references
 let elements = {};
@@ -472,49 +473,29 @@ function updateGradeIntervals(card) {
   const cardState = state.getCardState(card.id);
   if (!cardState) return;
 
-  const nextIntervals = calculateNextIntervals(cardState);
+  // Use scheduler's canonical calculateNextInterval for accurate labels
+  const grades = [0, 1, 3, 5];
+  const intervals = grades.map(g => calculateNextInterval(cardState, g).interval);
 
-  if (elements.intervalAgain) elements.intervalAgain.textContent = formatInterval(nextIntervals.again);
-  if (elements.intervalHard) elements.intervalHard.textContent = formatInterval(nextIntervals.hard);
-  if (elements.intervalGood) elements.intervalGood.textContent = formatInterval(nextIntervals.good);
-  if (elements.intervalEasy) elements.intervalEasy.textContent = formatInterval(nextIntervals.easy);
-}
-
-function calculateNextIntervals(cardState) {
-  const { easeFactor, interval, repetitions } = cardState;
-
-  // Again (grade 0) - 1 minute
-  const again = 1 / 1440; // days
-
-  // Hard (grade 1) - 10 minutes
-  const hard = 10 / 1440; // days
-
-  // Good (grade 3) - SM-2
-  let good;
-  if (repetitions === 0) good = 1;
-  else if (repetitions === 1) good = 6;
-  else good = Math.round(interval * easeFactor);
-
-  // Easy (grade 5) - SM-2 * 1.3
-  let easy;
-  if (repetitions === 0) easy = 4;
-  else if (repetitions === 1) easy = 8;
-  else easy = Math.round(interval * easeFactor * 1.3);
-
-  return { again, hard, good, easy };
+  if (elements.intervalAgain) elements.intervalAgain.textContent = formatInterval(intervals[0]);
+  if (elements.intervalHard) elements.intervalHard.textContent = formatInterval(intervals[1]);
+  if (elements.intervalGood) elements.intervalGood.textContent = formatInterval(intervals[2]);
+  if (elements.intervalEasy) elements.intervalEasy.textContent = formatInterval(intervals[3]);
 }
 
 function formatInterval(days) {
+  // Match scheduler's formatInterval: minutes(p), hours(g), days(ng), weeks(tuần), months(tháng), years(năm)
   if (days < 1/1440) return '<1p';
-  if (days < 1/60) return `${Math.round(days * 1440)}p`; // minutes
-  if (days < 1) return `${Math.round(days * 24)}g`; // hours
-  if (days < 30) return `${Math.round(days)}ng`; // days
-  if (days < 365) return `${Math.round(days / 30)}th`; // months
-  return `${Math.round(days / 365)}n`; // years
+  if (days < 1/60) return `${Math.round(days * 1440)}p`;
+  if (days < 1) return `${Math.round(days * 24)}g`;
+  if (days < 7) return `${Math.round(days)}ng`;
+  if (days < 30) return `${Math.round(days / 7)}tuần`;
+  if (days < 365) return `${Math.round(days / 30)}tháng`;
+  return `${Math.round(days / 365)}năm`;
 }
 
 function setReviewActionsDisabled(disabled) {
-  elements.gradeBtns?.forEach(btn => btn.disabled = disabled);
+  elements.gradePills?.forEach(btn => btn.disabled = disabled);
 }
 
 export function flipReviewCard() {

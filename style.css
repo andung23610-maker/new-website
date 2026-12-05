@@ -960,6 +960,41 @@ body {
   color: var(--fg-tertiary);
 }
 
+/* Review Filter Buttons */
+.filter-btn {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-full);
+  background: var(--bg-primary);
+  color: var(--fg-secondary);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-out),
+              background var(--duration-fast) var(--ease-out),
+              border-color var(--duration-fast) var(--ease-out);
+}
+
+.filter-btn:hover {
+  color: var(--fg-primary);
+  background: var(--bg-tertiary);
+}
+
+.filter-btn.active,
+.filter-btn[aria-pressed="true"] {
+  background: var(--brand-100);
+  border-color: var(--brand-200);
+  color: var(--brand-700);
+}
+
+[data-theme="dark"] .filter-btn.active,
+[data-theme="dark"] .filter-btn[aria-pressed="true"] {
+  background: rgba(16, 185, 129, 0.25);
+  border-color: var(--brand-500);
+  color: var(--brand-300);
+}
+
 /* Review Focus Container - Full Viewport */
 .review-focus {
   display: flex;
@@ -986,7 +1021,7 @@ body {
   max-height: 520px;
   min-height: 380px;
   transform-style: preserve-3d;
-  transition: transform var(--duration-flip) var(--ease-flip);
+  transition: transform var(--duration-flip) var(--ease-spring);
   cursor: pointer;
   transform-origin: center center;
   border-radius: var(--radius-2xl);
@@ -1208,6 +1243,10 @@ body {
   line-height: 1;
 }
 
+.grade-pill__interval {
+  font-size: var(--text-xs);
+}
+
 .grade-pill__key {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
@@ -1218,21 +1257,21 @@ body {
   margin-top: var(--space-1);
 }
 
-/* Grade Pill Color Variants - Using Accent Colors */
+/* Grade Pill Color Variants - Solid colors for WCAG AA contrast */
 .grade-pill--again {
-  background: linear-gradient(135deg, var(--error-600), var(--error-700));
+  background: var(--error-700);
 }
 
 .grade-pill--hard {
-  background: linear-gradient(135deg, var(--warning-600), var(--warning-700));
+  background: var(--warning-700);
 }
 
 .grade-pill--good {
-  background: linear-gradient(135deg, var(--accent-learn-600), var(--accent-learn-700));
+  background: var(--accent-learn-700);
 }
 
 .grade-pill--easy {
-  background: linear-gradient(135deg, var(--success-600), var(--success-700));
+  background: var(--success-700);
 }
 
 /* Review Shortcuts Hint */
@@ -1324,7 +1363,7 @@ body {
   }
 
   .grade-pill__label { font-size: var(--text-sm); }
-  .grade-pill__interval { font-size: 0.65rem; }
+  .grade-pill__interval { font-size: var(--text-xs); }
 }
 
 @media (max-width: 480px) {
