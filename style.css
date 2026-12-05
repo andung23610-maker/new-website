@@ -688,7 +688,7 @@ body {
   height: 20px;
 }
 .search-toggle[aria-expanded="true"] {
-  color: var(--brand-600);
+  color: var(--brand-700);
   background: var(--brand-50);
 }
 [data-theme="dark"] .search-toggle[aria-expanded="true"] {
