@@ -1311,8 +1311,7 @@ export function setSidebarCollapsed(collapsed) {
 export function bindSearchToggle(handler) {
   if (elements.searchToggle && elements.searchBox) {
     elements.searchToggle.addEventListener('click', () => {
-      const isCollapsed = elements.searchBox.classList.toggle('search-box--collapsed');
-      const expanded = !isCollapsed;
+      const expanded = elements.searchBox.classList.toggle('search-box--expanded');
       elements.searchToggle.setAttribute('aria-expanded', String(expanded));
       if (expanded) {
         elements.globalSearch?.focus();
@@ -1325,18 +1324,33 @@ export function bindSearchToggle(handler) {
 // ----- Header Scroll Hide -----
 let lastScrollY = 0;
 let scrollHideEnabled = true;
+let scrollListener = null;
+let currentScrollContainer = null;
 const SCROLL_HIDE_THRESHOLD = 60; // px scrolled before header starts hiding
 
 export function initHeaderScrollHide() {
   if (!elements.header) return;
 
-  window.addEventListener('scroll', onScroll, { passive: true });
+  // Find the currently active view (scroll container)
+  const activeView = document.querySelector('.view.active');
+  if (activeView) {
+    attachScrollListener(activeView);
+  }
 }
 
-function onScroll() {
+function attachScrollListener(container) {
+  if (scrollListener) {
+    currentScrollContainer?.removeEventListener('scroll', scrollListener, { passive: true });
+  }
+  currentScrollContainer = container;
+  scrollListener = (e) => onScroll(e, container);
+  container.addEventListener('scroll', scrollListener, { passive: true });
+}
+
+function onScroll(e, container) {
   if (!scrollHideEnabled) return;
 
-  const currentScrollY = window.scrollY;
+  const currentScrollY = container.scrollTop;
   const header = elements.header;
   if (!header) return;
 
@@ -1354,6 +1368,13 @@ export function setHeaderScrollHide(enabled) {
   scrollHideEnabled = enabled;
   if (!enabled && elements.header) {
     elements.header.classList.remove('header--hidden');
+  }
+}
+
+export function updateScrollContainer() {
+  const activeView = document.querySelector('.view.active');
+  if (activeView && activeView !== currentScrollContainer) {
+    attachScrollListener(activeView);
   }
 }
 

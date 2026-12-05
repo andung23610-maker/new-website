@@ -711,6 +711,7 @@ function showViewWrapper(view) {
     ui.renderFolderTree(tree, onFolderSelect);
     ui.setCurrentFolderTitle(currentFolderId);
   }
+  ui.updateScrollContainer();
 }
 
 function bindGlobalEvents() {

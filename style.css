@@ -468,7 +468,7 @@ body {
 
 .nav-item.active {
   background: var(--brand-100);
-  color: var(--brand-600);
+  color: var(--brand-700);
 }
 [data-theme="dark"] .nav-item.active {
   background: rgba(16, 185, 129, 0.25);
@@ -589,6 +589,7 @@ body {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  min-width: 0;
 }
 
 .menu-toggle {
@@ -612,6 +613,9 @@ body {
   color: var(--fg-primary);
   margin: 0;
   letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .header__right {
@@ -620,33 +624,11 @@ body {
   gap: var(--space-3);
 }
 
-.header__left {
-  min-width: 0;
-}
-
-.header__title {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 /* Search Box */
 .search-box {
   position: relative;
   display: flex;
   align-items: center;
-}
-.search-box.search-box--collapsed .search-input {
-  width: 0;
-  padding-left: 0;
-  padding-right: 0;
-  border-color: transparent;
-  opacity: 0;
-  pointer-events: none;
-}
-.search-box.search-box--collapsed .search-icon {
-  opacity: 0;
-  pointer-events: none;
 }
 
 .search-icon {
@@ -2843,6 +2825,7 @@ body {
 
 @media (max-width: 768px) {
   .app-shell { grid-template-columns: 1fr; grid-template-rows: var(--header-height) 1fr; }
+  .app-shell.sidebar-collapsed { grid-template-columns: 1fr; }
   .sidebar {
     position: fixed;
     left: 0;
@@ -2856,6 +2839,8 @@ body {
   .sidebar.open { transform: translateX(0); }
   .sidebar-overlay.visible { display: block; }
   .menu-toggle { display: flex; }
+  .search-box { display: none; }
+  .search-box.search-box--expanded { display: flex; position: absolute; top: 50%; right: var(--space-5); transform: translateY(-50%); z-index: 1; background: var(--bg-primary); padding: var(--space-1); border-radius: var(--radius-md); box-shadow: var(--elev-2); }
   .search-box .search-input { width: 0; padding-left: 0; padding-right: 0; border-color: transparent; opacity: 0; pointer-events: none; }
   .search-box .search-icon { opacity: 0; pointer-events: none; }
   .search-box.search-box--expanded .search-input { width: 220px; padding-left: var(--space-10); padding-right: var(--space-3); border-color: var(--border-light); opacity: 1; pointer-events: auto; }
