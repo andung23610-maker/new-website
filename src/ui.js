@@ -323,18 +323,63 @@ export function renderPreview() {
     return;
   }
 
-  elements.previewCards.innerHTML = cards.map((card, i) => `
-    <div class="preview-card" data-index="${i}">
-      <p class="preview-card__front">${escapeHtml(card.front)}</p>
-      <div class="preview-card__separator"></div>
-      <p class="preview-card__back">${escapeHtml(card.back)}</p>
-    </div>
-  `).join('');
+  elements.previewCards.innerHTML = cards.map((card, i) => {
+    const pronunciation = extractPronunciation(card.back);
+    const { meaningVn, meaningEn } = parseBackContent(card.back);
+    const tags = card.tags || [];
+
+    return `
+      <div class="preview-card" data-index="${i}">
+        <div class="preview-card__front">
+          <span class="preview-card__word">${escapeHtml(card.front)}</span>
+          ${pronunciation ? `<span class="preview-card__pronunciation">${escapeHtml(pronunciation)}</span>` : ''}
+        </div>
+        <div class="preview-card__separator"></div>
+        <div class="preview-card__back">
+          <p class="preview-card__meaning-vn">${escapeHtml(meaningVn || card.back)}</p>
+          ${meaningEn ? `<p class="preview-card__meaning-en">${escapeHtml(meaningEn)}</p>` : ''}
+          ${tags.length > 0 ? `
+            <div class="preview-card__tags">
+              ${tags.map(tag => `<span class="preview-card__tag">${escapeHtml(tag)}</span>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 export function bindSaveCards(handler) {
   if (elements.saveCardsBtn) {
-    elements.saveCardsBtn.addEventListener('click', handler);
+    elements.saveCardsBtn.addEventListener('click', () => {
+      setSaveLoading(true);
+      try {
+        handler();
+      } finally {
+        setSaveLoading(false);
+      }
+    });
+  }
+}
+
+export function setSaveLoading(loading) {
+  if (!elements.saveCardsBtn) return;
+  if (loading) {
+    // Store original content for restoration
+    if (!elements.saveCardsBtn.dataset.originalHtml) {
+      elements.saveCardsBtn.dataset.originalHtml = elements.saveCardsBtn.innerHTML;
+    }
+    elements.saveCardsBtn.classList.add('btn--loading');
+    elements.saveCardsBtn.innerHTML = `
+      <span class="btn__text">Lưu thẻ</span>
+      <span class="btn__loading-text">Đang lưu...</span>
+    `;
+    elements.saveCardsBtn.disabled = true;
+  } else {
+    elements.saveCardsBtn.classList.remove('btn--loading');
+    // Restore original content
+    elements.saveCardsBtn.innerHTML = elements.saveCardsBtn.dataset.originalHtml || 'Lưu thẻ';
+    elements.saveCardsBtn.disabled = false;
   }
 }
 
