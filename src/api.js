@@ -5,6 +5,8 @@ const APIs = {
     wiktionary: 'https://en.wiktionary.org/api/rest_v1/page/definition/',
     wiktionary_vi: 'https://vi.wiktionary.org/api/rest_v1/page/definition/',
     freeDict: 'https://api.dictionaryapi.dev/api/v2/entries/en/',
+    // MyMemory Translation API - free, no key needed
+    translate: 'https://api.mymemory.translated.net/get'
 };
 
 // Academic Word List Sublist 1 (most frequent academic words)
@@ -300,7 +302,46 @@ export async function fetchAllSuggestions(query) {
         return a.word.localeCompare(b.word);
     });
 
-    return unique.slice(0, 10);
+    // Enrich with Vietnamese translations for entries missing it
+    const limited = unique.slice(0, 10);
+    return await enrichWithVietnamese(limited);
 }
 
-export { detectLanguage, normalize };
+// Translation function using MyMemory API
+async function translateToVietnamese(text) {
+    if (!text) return '';
+    try {
+        const response = await fetch(`${APIs.translate}?q=${encodeURIComponent(text)}&langpair=en|vi`);
+        if (!response.ok) return '';
+        const data = await response.json();
+        if (data.responseData && data.responseData.translatedText) {
+            return data.responseData.translatedText;
+        }
+    } catch (e) {
+        console.warn('Translation error:', e);
+    }
+    return '';
+}
+
+// Add Vietnamese meaning to suggestions that don't have it
+async function enrichWithVietnamese(suggestions) {
+    const enriched = [];
+    for (const s of suggestions) {
+        if (s.meaningVi && s.meaningVi.trim()) {
+            enriched.push(s);
+            continue;
+        }
+        // Try to translate English meaning to Vietnamese
+        const translated = await translateToVietnamese(s.meaningEn || s.word);
+        if (translated) {
+            enriched.push({ ...s, meaningVi: translated });
+        } else {
+            enriched.push(s);
+        }
+        // Small delay to avoid rate limiting
+        await new Promise(r => setTimeout(r, 50));
+    }
+    return enriched;
+}
+
+export { detectLanguage, normalize, translateToVietnamese, enrichWithVietnamese };
