@@ -45,6 +45,8 @@ export async function init() {
   bindVocabularyEvents();
   console.log('[events] binding folder events');
   bindFolderEvents();
+  console.log('[events] binding move events');
+  bindMoveEvents();
   console.log('[events] binding dict modal events');
   bindDictModalEvents();
   console.log('[events] binding keyboard shortcuts');
@@ -213,6 +215,15 @@ function bindVocabularyEvents() {
       // Delete button
       else if (e.target.closest('.vocab-delete')) {
         deleteVocab(index);
+      }
+      // Move button
+      else if (e.target.closest('.vocab-move')) {
+        const vocab = state.getCardsInFolderTree(currentFolderId);
+        const card = vocab[index];
+        if (card) {
+          const tree = state.getFolderTree();
+          ui.openMoveModal([card.id], tree);
+        }
       }
       // Speak button
       else if (e.target.closest('.vocab-speak')) {
@@ -937,6 +948,20 @@ function playCompletionSound() {
   } catch (e) {
     // Ignore audio errors
   }
+}
+
+// ----- Move Folder Events -----
+function bindMoveEvents() {
+  ui.bindMoveModal({
+    onMoveConfirm: (cardIds, targetFolderId) => {
+      state.moveCardsToFolder(cardIds, targetFolderId);
+      const targetFolder = state.getFolder(targetFolderId);
+      const folderName = targetFolder ? targetFolder.name : 'gốc';
+      ui.showToast(`Đã di chuyển ${cardIds.length} từ vựng đến "${folderName}"`, 'success');
+      ui.updateVocabTableForFolder(currentFolderId);
+      ui.updateSidebarStats();
+    }
+  });
 }
 
 // Expose ui for global access (for inline handlers if needed)

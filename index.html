@@ -446,6 +446,28 @@
         </div>
     </div>
 
+    <!-- Move Folder Modal -->
+    <div class="move-modal hidden" id="move-modal" role="dialog" aria-modal="true" aria-labelledby="move-modal-title">
+        <div class="move-modal__backdrop"></div>
+        <div class="move-modal__content">
+            <header class="move-modal__header">
+                <h2 id="move-modal-title">Di chuyển từ vựng</h2>
+                <button class="move-modal__close" aria-label="Đóng">&times;</button>
+            </header>
+            <div class="move-modal__body">
+                <p class="move-modal__info" id="move-modal-info"></p>
+                <div class="form-group">
+                    <label for="move-folder-select">Thư mục đích</label>
+                    <select id="move-folder-select" class="input" aria-label="Chọn thư mục đích"></select>
+                </div>
+                <div class="move-modal__actions">
+                    <button type="button" class="btn btn--ghost" id="move-cancel-btn">Hủy</button>
+                    <button type="button" class="btn btn--primary" id="move-confirm-btn">Di chuyển</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script type="module" src="src/main.js"></script>
 </body>
 </html>

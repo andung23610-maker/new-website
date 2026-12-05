@@ -102,7 +102,15 @@ export function initUIElements() {
     folderNameInput: document.getElementById('folder-name-input'),
     folderParentSelect: document.getElementById('folder-parent-select'),
     folderCancelBtn: document.getElementById('folder-cancel-btn'),
-    folderSaveBtn: document.getElementById('folder-save-btn')
+    folderSaveBtn: document.getElementById('folder-save-btn'),
+
+    // Move Folder Modal
+    moveModal: document.getElementById('move-modal'),
+    moveModalClose: document.querySelector('.move-modal__close'),
+    moveFolderSelect: document.getElementById('move-folder-select'),
+    moveModalInfo: document.getElementById('move-modal-info'),
+    moveCancelBtn: document.getElementById('move-cancel-btn'),
+    moveConfirmBtn: document.getElementById('move-confirm-btn')
   };
 }
 
@@ -571,6 +579,9 @@ export function renderVocabularyList(vocab = null) {
           <button class="btn btn--ghost btn--sm vocab-cancel hidden" aria-label="Hủy" title="Hủy (Esc)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
+          <button class="btn btn--ghost btn--sm vocab-move" aria-label="Di chuyển thư mục" title="Di chuyển thư mục">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12"/></svg>
+          </button>
           <button class="btn btn--ghost btn--sm vocab-delete" aria-label="Xóa" title="Xóa">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           </button>
@@ -597,6 +608,10 @@ let currentFolderId = 'root';
 export function renderFolderTree(folders, onSelect, onToggle) {
   if (!elements.vocabFolderTree) return;
 
+  // Get root folder to include it in the tree
+  const rootFolder = state.getRootFolder();
+  const allFolders = rootFolder ? [{ ...rootFolder, children: folders }] : folders;
+
   function buildTree(folderList) {
     return folderList.map(folder => {
       const hasChildren = folder.children && folder.children.length > 0;
@@ -606,18 +621,24 @@ export function renderFolderTree(folders, onSelect, onToggle) {
 
       let html = `
         <li class="vocab-folder-item" data-folder-id="${folder.id}">
-          <button class="vocab-folder-node ${folder.id === currentFolderId ? 'active' : ''}"
-                  data-folder-id="${folder.id}"
-                  aria-label="${escapeHtml(folder.name)}"
-                  role="treeitem"
-                  aria-expanded="${hasChildren ? 'true' : 'false'}">
-            ${hasChildren ? `<button class="folder-toggle ${folder.expanded ? 'expanded' : ''}" data-folder-id="${folder.id}" aria-label="Mở/đóng thư mục">
+          <div class="vocab-folder-node-wrapper">
+            <button class="vocab-folder-node ${folder.id === currentFolderId ? 'active' : ''}"
+                    data-folder-id="${folder.id}"
+                    aria-label="${escapeHtml(folder.name)}"
+                    role="treeitem"
+                    aria-expanded="${hasChildren ? 'true' : 'false'}">
+              <span class="folder-toggle ${hasChildren ? (folder.expanded ? 'expanded' : '') : ''}"
+                    data-folder-id="${folder.id}"
+                    aria-label="Mở/đóng thư mục"
+                    style="${!hasChildren ? 'visibility:hidden' : ''}"
+                    aria-hidden="${!hasChildren ? 'true' : 'false'}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-              </button>` : '<span class="folder-toggle" style="visibility:hidden" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>'}
-            <svg class="folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
-            <span class="folder-name">${escapeHtml(folder.name)}</span>
-            <span class="folder-count" style="margin-left:auto; font-size:var(--text-xs); color:var(--fg-tertiary);">${cardCount}</span>
-          </button>
+              </span>
+              <svg class="folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+              <span class="folder-name">${escapeHtml(folder.name)}</span>
+              <span class="folder-count" style="margin-left:auto; font-size:var(--text-xs); color:var(--fg-tertiary);">${cardCount}</span>
+            </button>
+          </div>
           ${hasChildren ? `<ul class="vocab-folder-children ${folder.expanded ? 'expanded' : ''}" role="group">${buildTree(folder.children)}</ul>` : ''}
         </li>
       `;
@@ -625,7 +646,7 @@ export function renderFolderTree(folders, onSelect, onToggle) {
     }).join('');
   }
 
-  elements.vocabFolderTree.innerHTML = buildTree(folders);
+  elements.vocabFolderTree.innerHTML = buildTree(allFolders);
 
   // Bind click events
   elements.vocabFolderTree.querySelectorAll('.vocab-folder-node').forEach(btn => {
@@ -639,10 +660,10 @@ export function renderFolderTree(folders, onSelect, onToggle) {
   });
 
   // Bind toggle events
-  elements.vocabFolderTree.querySelectorAll('.folder-toggle').forEach(btn => {
-    btn.addEventListener('click', (e) => {
+  elements.vocabFolderTree.querySelectorAll('.folder-toggle').forEach(toggle => {
+    toggle.addEventListener('click', (e) => {
       e.stopPropagation();
-      const folderId = btn.dataset.folderId;
+      const folderId = toggle.dataset.folderId;
       onToggle(folderId);
     });
   });
@@ -725,6 +746,71 @@ export function bindFolderModal(handlers) {
   if (elements.folderNameInput) {
     elements.folderNameInput.addEventListener('keydown', e => {
       if (e.key === 'Escape') closeFolderModal();
+    });
+  }
+}
+
+// ----- Move Folder Modal -----
+let moveCardIds = [];
+
+export function openMoveModal(cardIds, folders) {
+  if (!elements.moveModal) return;
+  moveCardIds = cardIds;
+
+  // Populate folder select
+  if (elements.moveFolderSelect) {
+    function buildOptions(folderList, level = 0) {
+      return folderList.map(f => {
+        const prefix = '  '.repeat(level);
+        let html = `<option value="${f.id}">${prefix}${escapeHtml(f.name)}</option>`;
+        if (f.children && f.children.length > 0) {
+          html += buildOptions(f.children, level + 1);
+        }
+        return html;
+      }).join('');
+    }
+    // Use the passed folders (which should be the full tree from getFolderTree)
+    // Prepend root folder if not included
+    const root = state.getRootFolder();
+    const allFolders = root ? [{ ...root, children: folders }] : folders;
+    elements.moveFolderSelect.innerHTML = buildOptions(allFolders);
+  }
+
+  // Update info
+  if (elements.moveModalInfo) {
+    elements.moveModalInfo.textContent = `Di chuyển ${cardIds.length} từ vựng đến thư mục:`;
+  }
+
+  elements.moveModal.classList.remove('hidden');
+  setTimeout(() => elements.moveFolderSelect?.focus(), 100);
+}
+
+export function closeMoveModal() {
+  if (elements.moveModal) {
+    elements.moveModal.classList.add('hidden');
+    moveCardIds = [];
+  }
+}
+
+export function bindMoveModal(handlers) {
+  if (elements.moveModalClose) {
+    elements.moveModalClose.addEventListener('click', closeMoveModal);
+  }
+  if (elements.moveModal) {
+    elements.moveModal.addEventListener('click', e => {
+      if (e.target === elements.moveModal) closeMoveModal();
+    });
+  }
+  if (elements.moveCancelBtn) {
+    elements.moveCancelBtn.addEventListener('click', closeMoveModal);
+  }
+  if (elements.moveConfirmBtn) {
+    elements.moveConfirmBtn.addEventListener('click', () => {
+      const folderId = elements.moveFolderSelect?.value;
+      if (folderId && moveCardIds.length > 0) {
+        handlers.onMoveConfirm(moveCardIds, folderId);
+        closeMoveModal();
+      }
     });
   }
 }

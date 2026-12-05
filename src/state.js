@@ -245,6 +245,19 @@ function getCardsInFolderTree(folderId) {
   return vocabulary.filter(c => ids.includes(c.folderId));
 }
 
+function moveCardsToFolder(cardIds, targetFolderId) {
+  let moved = 0;
+  cardIds.forEach(id => {
+    const idx = vocabulary.findIndex(c => c.id === id);
+    if (idx >= 0) {
+      vocabulary[idx].folderId = targetFolderId;
+      moved++;
+    }
+  });
+  if (moved > 0) save();
+  return moved;
+}
+
 // ----- SM-2 Scheduling -----
 function getDueCards() {
   const now = Date.now();
@@ -882,6 +895,7 @@ export const state = {
   getFolderTree,
   getCardsByFolder,
   getCardsInFolderTree,
+  moveCardsToFolder,
   // Review
   buildReviewQueue,
   getReviewQueue: () => reviewQueue,
