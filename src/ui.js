@@ -75,13 +75,13 @@ export function initUIElements() {
     // View: Vocabulary
     viewVocabulary: document.getElementById('view-vocabulary'),
     vocabSearch: document.getElementById('vocab-search'),
-    vocabTableBody: document.getElementById('vocab-table-body'),
+    vocabGrid: document.getElementById('vocab-grid'),
     vocabEmptyState: document.getElementById('vocab-empty-state'),
-    vocabTable: document.getElementById('vocab-table'),
     vocabSidebar: document.getElementById('vocab-sidebar'),
     vocabFolderTree: document.getElementById('vocab-folder-tree'),
     vocabCurrentFolderTitle: document.getElementById('vocab-current-folder-title'),
     vocabAddFolderBtn: document.getElementById('vocab-add-folder-btn'),
+    vocabEmptyCta: document.getElementById('vocab-empty-cta'),
 
     // View: Settings
     viewSettings: document.getElementById('view-settings'),
@@ -646,65 +646,61 @@ function renderHeatmap(heatmapData) {
 // ----- Vocabulary List -----
 export function renderVocabularyList(vocab = null) {
   const list = vocab || state.vocabulary;
-  const tbody = elements.vocabTableBody;
+  const grid = elements.vocabGrid;
   const emptyState = elements.vocabEmptyState;
-  const table = elements.vocabTable;
 
-  if (!tbody) return;
+  if (!grid) return;
 
   if (list.length === 0) {
-    tbody.innerHTML = '';
-    if (table) table.classList.add('hidden');
+    grid.innerHTML = '';
     if (emptyState) emptyState.classList.remove('hidden');
     return;
   }
 
-  if (table) table.classList.remove('hidden');
   if (emptyState) emptyState.classList.add('hidden');
 
-  tbody.innerHTML = list.map((card, index) => {
+  grid.innerHTML = list.map((card, index) => {
     const dueDate = card.dueDate ? new Date(card.dueDate).toLocaleDateString('vi-VN') : '—';
     const interval = card.interval ? formatIntervalVocab(card.interval) : '—';
-    const tags = card.tags && card.tags.length > 0 ? card.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('') : '<span class="tag tag--empty">—</span>';
+    const tags = card.tags && card.tags.length > 0
+      ? card.tags.map(t => `<span class="vocab-card__tag">${escapeHtml(t)}</span>`).join('')
+      : '';
     const easeFactor = card.easeFactor ? card.easeFactor.toFixed(2) : '2.50';
     const repetitions = card.repetitions || 0;
+    const pronunciation = extractPronunciation(card.back);
 
     return `
-      <tr data-index="${index}" data-id="${card.id}">
-        <td class="vocab-cell vocab-word">
-          <span class="vocab-word__text" data-field="front">${escapeHtml(card.front)}</span>
-          <input type="text" class="vocab-edit-input" data-field="front" value="${escapeHtml(card.front)}" hidden aria-label="Sửa mặt trước">
-        </td>
-        <td class="vocab-cell vocab-meaning">
-          <span class="vocab-meaning__text" data-field="back">${escapeHtml(card.back)}</span>
-          <input type="text" class="vocab-edit-input" data-field="back" value="${escapeHtml(card.back)}" hidden aria-label="Sửa mặt sau">
-        </td>
-        <td class="vocab-cell vocab-tags">${tags}</td>
-        <td class="vocab-cell vocab-interval">${interval}</td>
-        <td class="vocab-cell vocab-due">${dueDate}</td>
-        <td class="vocab-cell vocab-repetitions">${repetitions}</td>
-        <td class="vocab-cell vocab-ease">${easeFactor}</td>
-        <td class="vocab-cell vocab-actions">
-          <button class="btn btn--ghost btn--sm vocab-edit" aria-label="Chỉnh sửa" title="Chỉnh sửa (Enter)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          </button>
-          <button class="btn btn--ghost btn--sm vocab-save hidden" aria-label="Lưu" title="Lưu">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-          </button>
-          <button class="btn btn--ghost btn--sm vocab-cancel hidden" aria-label="Hủy" title="Hủy (Esc)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
-          <button class="btn btn--ghost btn--sm vocab-move" aria-label="Di chuyển thư mục" title="Di chuyển thư mục">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12"/></svg>
-          </button>
-          <button class="btn btn--ghost btn--sm vocab-delete" aria-label="Xóa" title="Xóa">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-          </button>
-          <button class="btn btn--ghost btn--sm vocab-speak" aria-label="Phát âm" title="Phát âm">
+      <article class="vocab-card" role="listitem" data-id="${card.id}" style="--index: ${index}">
+        <div class="vocab-card__header">
+          <h3 class="vocab-card__word">${escapeHtml(card.front)}</h3>
+          ${pronunciation ? `<span class="vocab-card__pronunciation">${escapeHtml(pronunciation)}</span>` : ''}
+        </div>
+        <div class="vocab-card__meanings">
+          <p class="vocab-card__meaning-vn">${escapeHtml(parseBackContent(card.back).meaningVn || card.back)}</p>
+          <p class="vocab-card__meaning-en">${escapeHtml(parseBackContent(card.back).meaningEn || '')}</p>
+        </div>
+        ${tags ? `<div class="vocab-card__tags">${tags}</div>` : ''}
+        <div class="vocab-card__meta">
+          <span class="vocab-card__meta-item"><span class="vocab-card__meta-label">Khoảng cách:</span><span class="vocab-card__meta-value">${interval}</span></span>
+          <span class="vocab-card__meta-item"><span class="vocab-card__meta-label">Đến hạn:</span><span class="vocab-card__meta-value">${dueDate}</span></span>
+          <span class="vocab-card__meta-item"><span class="vocab-card__meta-label">Số lần:</span><span class="vocab-card__meta-value">${repetitions}</span></span>
+          <span class="vocab-card__meta-item"><span class="vocab-card__meta-label">Độ dễ:</span><span class="vocab-card__meta-value">${easeFactor}</span></span>
+        </div>
+        <div class="vocab-card__actions">
+          <button class="vocab-card__action-btn vocab-speak" aria-label="Phát âm" title="Phát âm" data-id="${card.id}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
           </button>
-        </td>
-      </tr>
+          <button class="vocab-card__action-btn vocab-edit" aria-label="Chỉnh sửa" title="Chỉnh sửa" data-id="${card.id}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="vocab-card__action-btn vocab-move" aria-label="Di chuyển thư mục" title="Di chuyển thư mục" data-id="${card.id}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12"/></svg>
+          </button>
+          <button class="vocab-card__action-btn vocab-card__action-btn--delete vocab-delete" aria-label="Xóa" title="Xóa" data-id="${card.id}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </article>
     `;
   }).join('');
 }
@@ -1488,7 +1484,7 @@ export function updateScrollContainer() {
 }
 
 // ----- Helpers -----
-function escapeHtml(text) {
+export function escapeHtml(text) {
   const div = document.createElement('div');
   div.textContent = text;
   return div.innerHTML;

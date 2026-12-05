@@ -293,30 +293,28 @@
                                 <input type="search" id="vocab-search" class="input" placeholder="Tìm từ vựng... (Ctrl+K)" aria-label="Tìm từ vựng">
                             </div>
                         </div>
-                        <div class="vocab-table-wrapper">
-                            <table class="vocab-table" id="vocab-table" role="grid" aria-label="Danh sách từ vựng">
-                        <thead>
-                            <tr>
-                                <th scope="col" data-sort="word"><button class="sort-btn" aria-label="Sắp xếp theo từ">Từ <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button></th>
-                                <th scope="col" data-sort="meaning"><button class="sort-btn" aria-label="Sắp xếp theo nghĩa">Nghĩa <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button></th>
-                                <th scope="col" data-sort="tags"><button class="sort-btn" aria-label="Sắp xếp theo thẻ">Thẻ <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button></th>
-                                <th scope="col" data-sort="interval"><button class="sort-btn" aria-label="Sắp xếp theo khoảng cách">Khoảng cách <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button></th>
-                                <th scope="col" data-sort="dueDate"><button class="sort-btn" aria-label="Sắp xếp theo ngày đến hạn">Ngày đến hạn <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button></th>
-                                <th scope="col" data-sort="repetitions"><button class="sort-btn" aria-label="Sắp xếp theo số lần lặp">Số lần <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button></th>
-                                <th scope="col" data-sort="easeFactor"><button class="sort-btn" aria-label="Sắp xếp theo độ dễ">Độ dễ <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button></th>
-                                <th scope="col"><span class="visually-hidden">Hành động</span></th>
-                            </tr>
-                        </thead>
-                        <tbody id="vocab-table-body" role="rowgroup"></tbody>
-                    </table>
+                        <div class="vocab-grid-wrapper" id="vocab-grid-wrapper" role="list" aria-label="Danh sách từ vựng">
+                            <div class="vocab-grid" id="vocab-grid"></div>
+                        </div>
+                        <div class="empty-state hidden" id="vocab-empty-state">
+                            <svg class="empty-state__illustration" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <rect x="10" y="20" width="100" height="80" rx="8" stroke="currentColor" stroke-width="2" opacity="0.3"/>
+                                <path d="M30 50h60M30 65h45M30 80h30" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+                                <circle cx="90" cy="35" r="15" stroke="currentColor" stroke-width="2" opacity="0.3"/>
+                                <path d="M85 35h10M90 30v10" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+                            </svg>
+                            <h3 class="empty-state__title">Chưa có từ vựng nào</h3>
+                            <p class="empty-state__desc">Bắt đầu bằng cách thêm từ đầu tiên vào bộ học.</p>
+                            <div class="empty-state__actions">
+                                <button class="btn btn--primary" id="vocab-empty-cta" aria-label="Thêm từ đầu tiên (Ctrl+N)">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                    <span>Thêm từ đầu tiên</span>
+                                </button>
+                                <span class="empty-state__hint"><kbd>Ctrl+N</kbd> để mở soạn thảo nhanh</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="empty-state hidden" id="vocab-empty-state">
-                    <svg class="empty-state__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
-                    <h3 class="empty-state__title">Chưa có từ vựng nào</h3>
-                    <p class="empty-state__desc">Thêm từ vựng mới trong tab <kbd>Tài liệu</kbd> hoặc nhập dữ liệu từ file.</p>
-                </div>
-            </div>
-        </div>
             </section>
 
             <!-- View: Settings -->

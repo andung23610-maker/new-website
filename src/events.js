@@ -3,6 +3,7 @@
 
 import { state } from './state.js';
 import * as ui from './ui.js';
+import { escapeHtml } from './ui.js';
 import * as api from './api.js';
 import { tts } from './tts.js';
 
@@ -206,131 +207,46 @@ function bindVocabularyEvents() {
     });
   }
 
-  // Table events (delegated)
-  const vocabTableBody = document.getElementById('vocab-table-body');
-  if (vocabTableBody) {
-    vocabTableBody.addEventListener('click', (e) => {
-      const row = e.target.closest('tr');
-      if (!row) return;
-      const index = parseInt(row.dataset.index, 10);
+  // Grid events (delegated)
+  const vocabGrid = document.getElementById('vocab-grid');
+  if (vocabGrid) {
+    vocabGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('.vocab-card');
+      if (!card) return;
+      const cardId = card.dataset.id;
 
-      // Edit button
-      if (e.target.closest('.vocab-edit')) {
-        startEditVocab(row, index);
+      // Speak button
+      if (e.target.closest('.vocab-speak')) {
+        const cardData = state.getCard(cardId);
+        if (cardData) tts.speakWord(cardData.front);
       }
-      // Save button
-      else if (e.target.closest('.vocab-save')) {
-        saveEditVocab(row, index);
-      }
-      // Cancel button
-      else if (e.target.closest('.vocab-cancel')) {
-        cancelEditVocab(row, index);
-      }
-      // Delete button
-      else if (e.target.closest('.vocab-delete')) {
-        deleteVocab(index);
+      // Edit button - open folder modal? No, we need inline edit or modal
+      else if (e.target.closest('.vocab-edit')) {
+        openEditVocabModal(cardId);
       }
       // Move button
       else if (e.target.closest('.vocab-move')) {
-        const vocab = state.getCardsInFolderTree(currentFolderId);
-        const card = vocab[index];
-        if (card) {
-          const tree = state.getFolderTree();
-          ui.openMoveModal([card.id], tree);
-        }
+        const tree = state.getFolderTree();
+        ui.openMoveModal([cardId], tree);
       }
-      // Speak button
-      else if (e.target.closest('.vocab-speak')) {
-        const vocab = state.vocabulary;
-        const card = vocab[index];
-        if (card) tts.speakWord(card.front);
-      }
-    });
-
-    // Keyboard in edit mode
-    vocabTableBody.addEventListener('keydown', (e) => {
-      const row = e.target.closest('tr');
-      if (!row) return;
-
-      if (e.key === 'Enter' && e.target.classList.contains('vocab-edit-input')) {
-        e.preventDefault();
-        const index = parseInt(row.dataset.index, 10);
-        saveEditVocab(row, index);
-      }
-      if (e.key === 'Escape' && e.target.classList.contains('vocab-edit-input')) {
-        const index = parseInt(row.dataset.index, 10);
-        cancelEditVocab(row, index);
+      // Delete button
+      else if (e.target.closest('.vocab-delete')) {
+        deleteVocabById(cardId);
       }
     });
   }
 
-  // Sort headers
-  const vocabTable = document.getElementById('vocab-table');
-  if (vocabTable) {
-    vocabTable.querySelectorAll('.sort-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const th = btn.closest('th');
-        const sortKey = th.dataset.sort;
-        sortVocabulary(sortKey);
-      });
+  // Empty state CTA button
+  const emptyCta = document.getElementById('vocab-empty-cta');
+  if (emptyCta) {
+    emptyCta.addEventListener('click', () => {
+      state.setEditorContent('');
+      state.markEditorSaved();
+      ui.renderEditor();
+      ui.renderPreview();
+      ui.showView('documents');
     });
   }
-}
-
-let vocabSortKey = 'word';
-let vocabSortDir = 'asc';
-
-function sortVocabulary(key) {
-  // Map UI sort keys to actual card properties
-  const keyMap = {
-    word: 'front',
-    meaning: 'back',
-    tags: 'tags',
-    interval: 'interval',
-    dueDate: 'dueDate',
-    repetitions: 'repetitions',
-    easeFactor: 'easeFactor'
-  };
-  const actualKey = keyMap[key] || key;
-
-  if (vocabSortKey === actualKey) {
-    vocabSortDir = vocabSortDir === 'asc' ? 'desc' : 'asc';
-  } else {
-    vocabSortKey = actualKey;
-    vocabSortDir = 'asc';
-  }
-
-  // Update sort indicators
-  document.querySelectorAll('.sort-btn').forEach(btn => {
-    const th = btn.closest('th');
-    if (th.dataset.sort === key) {
-      btn.classList.add('sorted');
-      btn.setAttribute('aria-sort', vocabSortDir === 'asc' ? 'ascending' : 'descending');
-    } else {
-      btn.classList.remove('sorted');
-      btn.removeAttribute('aria-sort');
-    }
-  });
-
-  const vocab = state.getCardsInFolderTree(currentFolderId);
-  vocab.sort((a, b) => {
-    let aVal = a[actualKey];
-    let bVal = b[actualKey];
-
-    if (aVal === undefined) aVal = '';
-    if (bVal === undefined) bVal = '';
-
-    if (typeof aVal === 'string') {
-      aVal = aVal.toLowerCase();
-      bVal = bVal.toLowerCase();
-    }
-
-    if (aVal < bVal) return vocabSortDir === 'asc' ? -1 : 1;
-    if (aVal > bVal) return vocabSortDir === 'asc' ? 1 : -1;
-    return 0;
-  });
-
-  ui.renderVocabularyList(vocab);
 }
 
 function renderFilteredVocabulary(query) {
@@ -345,102 +261,85 @@ function renderFilteredVocabulary(query) {
     );
   }
 
-  // Apply current sort
-  filtered.sort((a, b) => {
-    let aVal = a[vocabSortKey];
-    let bVal = b[vocabSortKey];
-
-    if (aVal === undefined) aVal = '';
-    if (bVal === undefined) bVal = '';
-
-    if (typeof aVal === 'string') {
-      aVal = aVal.toLowerCase();
-      bVal = bVal.toLowerCase();
-    }
-
-    if (aVal < bVal) return vocabSortDir === 'asc' ? -1 : 1;
-    if (aVal > bVal) return vocabSortDir === 'asc' ? 1 : -1;
-    return 0;
-  });
-
   ui.renderVocabularyList(filtered);
 }
 
-function startEditVocab(row, index) {
-  const vocab = state.vocabulary;
-  const card = vocab[index];
+// Edit vocabulary modal
+function openEditVocabModal(cardId) {
+  const card = state.getCard(cardId);
   if (!card) return;
 
-  row.classList.add('editing');
-  row.querySelectorAll('.vocab-edit-input').forEach(input => {
-    input.hidden = false;
-    input.value = card[input.dataset.field] || '';
-  });
-  row.querySelectorAll('[data-field]').forEach(span => {
-    if (!span.classList.contains('vocab-edit-input')) span.hidden = true;
-  });
-  row.querySelector('.vocab-edit').hidden = true;
-  row.querySelector('.vocab-save').hidden = false;
-  row.querySelector('.vocab-cancel').hidden = false;
-  row.querySelector('.vocab-delete').hidden = true;
-  row.querySelector('.vocab-speak').hidden = true;
+  // Create a simple modal for editing
+  const modal = document.createElement('div');
+  modal.className = 'edit-vocab-modal';
+  modal.innerHTML = `
+    <div class="edit-vocab-modal__backdrop"></div>
+    <div class="edit-vocab-modal__content">
+      <header class="edit-vocab-modal__header">
+        <h2>Chỉnh sửa từ vựng</h2>
+        <button class="edit-vocab-modal__close" aria-label="Đóng">&times;</button>
+      </header>
+      <form class="edit-vocab-form">
+        <div class="form-group">
+          <label for="edit-front">Mặt trước (Từ)</label>
+          <input type="text" id="edit-front" class="input" value="${escapeHtml(card.front)}" required autofocus>
+        </div>
+        <div class="form-group">
+          <label for="edit-back">Mặt sau (Nghĩa)</label>
+          <textarea id="edit-back" class="input" rows="4" required>${escapeHtml(card.back)}</textarea>
+        </div>
+        <div class="form-group">
+          <label for="edit-tags">Thẻ (cách nhau bởi dấu phẩy)</label>
+          <input type="text" id="edit-tags" class="input" value="${(card.tags || []).join(', ')}" placeholder="ví dụ: ielts, academic, vocabulary">
+        </div>
+        <footer class="edit-vocab-modal__actions">
+          <button type="button" class="btn btn--ghost edit-vocab-cancel">Hủy</button>
+          <button type="submit" class="btn btn--primary">Lưu</button>
+        </footer>
+      </form>
+    </div>
+  `;
 
-  // Focus first input
-  const firstInput = row.querySelector('.vocab-edit-input');
-  if (firstInput) {
-    setTimeout(() => firstInput.focus(), 0);
-  }
+  document.body.appendChild(modal);
+
+  const closeModal = () => {
+    modal.remove();
+    document.removeEventListener('keydown', handleKeydown);
+  };
+
+  const handleKeydown = (e) => {
+    if (e.key === 'Escape') closeModal();
+  };
+  document.addEventListener('keydown', handleKeydown);
+
+  modal.querySelector('.edit-vocab-modal__backdrop').addEventListener('click', closeModal);
+  modal.querySelector('.edit-vocab-modal__close').addEventListener('click', closeModal);
+  modal.querySelector('.edit-vocab-cancel').addEventListener('click', closeModal);
+
+  modal.querySelector('.edit-vocab-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const front = document.getElementById('edit-front').value.trim();
+    const back = document.getElementById('edit-back').value.trim();
+    const tags = document.getElementById('edit-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+
+    if (!front || !back) {
+      ui.showToast('Mặt trước và mặt sau không được để trống', 'warning');
+      return;
+    }
+
+    state.updateCard(cardId, { front, back, tags });
+    ui.showToast('Đã cập nhật từ vựng', 'success');
+    ui.updateVocabTableForFolder(currentFolderId);
+    ui.updateSidebarStats();
+    state.buildReviewQueue();
+    closeModal();
+  });
 }
 
-function saveEditVocab(row, index) {
-  const vocab = state.getCardsInFolderTree(currentFolderId);
-  const card = vocab[index];
-  if (!card) return;
-
-  const newFront = row.querySelector('.vocab-edit-input[data-field="front"]').value.trim();
-  const newBack = row.querySelector('.vocab-edit-input[data-field="back"]').value.trim();
-
-  if (!newFront || !newBack) {
-    ui.showToast('Mặt trước và mặt sau không được để trống', 'warning');
-    return;
-  }
-
-  // Update card
-  state.updateCard(card.id, { front: newFront, back: newBack });
-
-  ui.showToast('Đã cập nhật từ vựng', 'success');
-  cancelEditVocab(row, index);
-  ui.updateVocabTableForFolder(currentFolderId);
-  ui.updateSidebarStats();
-  state.buildReviewQueue();
-}
-
-function cancelEditVocab(row, index) {
-  row.classList.remove('editing');
-  row.querySelectorAll('.vocab-edit-input').forEach(input => {
-    input.hidden = true;
-  });
-  row.querySelectorAll('[data-field]:not(.vocab-edit-input)').forEach(span => {
-    span.hidden = false;
-  });
-  row.querySelector('.vocab-edit').hidden = false;
-  row.querySelector('.vocab-save').hidden = true;
-  row.querySelector('.vocab-cancel').hidden = true;
-  row.querySelector('.vocab-delete').hidden = false;
-  row.querySelector('.vocab-speak').hidden = false;
-
-  // Re-render to restore original values
-  ui.updateVocabTableForFolder(currentFolderId);
-}
-
-function deleteVocab(index) {
-  const vocab = state.getCardsInFolderTree(currentFolderId);
-  const card = vocab[index];
-  if (!card) return;
-
+function deleteVocabById(cardId) {
   if (!confirm('Xóa từ vựng này?')) return;
 
-  state.deleteCard(card.id);
+  state.deleteCard(cardId);
   ui.showToast('Đã xóa từ vựng', 'success');
   ui.updateVocabTableForFolder(currentFolderId);
   ui.updateSidebarStats();
