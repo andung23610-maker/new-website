@@ -481,23 +481,10 @@ function onFolderSelect(folderId) {
 }
 
 function onFolderToggle(folderId) {
-  if (folderTreeExpanded.has(folderId)) {
-    folderTreeExpanded.delete(folderId);
-  } else {
-    folderTreeExpanded.add(folderId);
-  }
-
+  // Now handled entirely in ui.js via expandedFolders Set
+  // This function kept for compatibility but no longer needed
   const tree = state.getFolderTree();
-  // Mark expanded in tree
-  function markExpanded(folders) {
-    folders.forEach(f => {
-      f.expanded = folderTreeExpanded.has(f.id);
-      if (f.children) markExpanded(f.children);
-    });
-  }
-  markExpanded(tree);
-
-  ui.renderFolderTree(tree, onFolderSelect, onFolderToggle);
+  ui.renderFolderTree(tree, onFolderSelect);
 }
 
 function bindStatsEvents() {

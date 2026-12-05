@@ -107,7 +107,7 @@ export function initUIElements() {
     // Move Folder Modal
     moveModal: document.getElementById('move-modal'),
     moveModalClose: document.querySelector('.move-modal__close'),
-    moveFolderSelect: document.getElementById('move-folder-select'),
+    moveFolderList: document.getElementById('move-folder-list'),
     moveModalInfo: document.getElementById('move-modal-info'),
     moveCancelBtn: document.getElementById('move-cancel-btn'),
     moveConfirmBtn: document.getElementById('move-confirm-btn')
@@ -604,17 +604,30 @@ function formatInterval(minutes) {
 
 // ----- Vocabulary Folder Tree -----
 let currentFolderId = 'root';
+let expandedFolders = new Set(['root']); // default expand root
 
-export function renderFolderTree(folders, onSelect, onToggle) {
+function ensureRootExpanded(tree) {
+  function markRoot(folders) {
+    folders.forEach(f => {
+      if (f.id === 'root') f.expanded = expandedFolders.has('root');
+      if (f.children) markRoot(f.children);
+    });
+  }
+  markRoot(tree);
+  return tree;
+}
+
+export function renderFolderTree(folders, onSelect) {
   if (!elements.vocabFolderTree) return;
 
-  // Get root folder to include it in the tree
   const rootFolder = state.getRootFolder();
   const allFolders = rootFolder ? [{ ...rootFolder, children: folders }] : folders;
+  const treeWithExpansion = ensureRootExpanded(allFolders);
 
   function buildTree(folderList) {
     return folderList.map(folder => {
       const hasChildren = folder.children && folder.children.length > 0;
+      const isExpanded = expandedFolders.has(folder.id);
       const cardCount = folder.id === 'root'
         ? state.vocabulary.length
         : state.getCardsInFolderTree ? state.getCardsInFolderTree(folder.id).length : 0;
@@ -627,7 +640,7 @@ export function renderFolderTree(folders, onSelect, onToggle) {
                     aria-label="${escapeHtml(folder.name)}"
                     role="treeitem"
                     aria-expanded="${hasChildren ? 'true' : 'false'}">
-              <span class="folder-toggle ${hasChildren ? (folder.expanded ? 'expanded' : '') : ''}"
+              <span class="folder-toggle ${hasChildren ? (isExpanded ? 'expanded' : '') : ''}"
                     data-folder-id="${folder.id}"
                     aria-label="Mở/đóng thư mục"
                     style="${!hasChildren ? 'visibility:hidden' : ''}"
@@ -636,37 +649,43 @@ export function renderFolderTree(folders, onSelect, onToggle) {
               </span>
               <svg class="folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
               <span class="folder-name">${escapeHtml(folder.name)}</span>
-              <span class="folder-count" style="margin-left:auto; font-size:var(--text-xs); color:var(--fg-tertiary);">${cardCount}</span>
+              <span class="folder-count">${cardCount}</span>
             </button>
           </div>
-          ${hasChildren ? `<ul class="vocab-folder-children ${folder.expanded ? 'expanded' : ''}" role="group">${buildTree(folder.children)}</ul>` : ''}
+          ${hasChildren ? `<ul class="vocab-folder-children ${isExpanded ? 'expanded' : ''}" role="group">${buildTree(folder.children)}</ul>` : ''}
         </li>
       `;
       return html;
     }).join('');
   }
 
-  elements.vocabFolderTree.innerHTML = buildTree(allFolders);
+  elements.vocabFolderTree.innerHTML = buildTree(treeWithExpansion);
 
-  // Bind click events
+  // Click node -> select folder
   elements.vocabFolderTree.querySelectorAll('.vocab-folder-node').forEach(btn => {
     btn.addEventListener('click', (e) => {
       if (e.target.closest('.folder-toggle')) return;
       const folderId = btn.dataset.folderId;
       currentFolderId = folderId;
       onSelect(folderId);
-      renderFolderTree(folders, onSelect, onToggle); // Re-render to update active state
+      renderFolderTree(folders, onSelect); // Re-render to update active state
     });
   });
 
-  // Bind toggle events
+  // Toggle expand/collapse
   elements.vocabFolderTree.querySelectorAll('.folder-toggle').forEach(toggle => {
     toggle.addEventListener('click', (e) => {
       e.stopPropagation();
       const folderId = toggle.dataset.folderId;
-      onToggle(folderId);
+      if (expandedFolders.has(folderId)) expandedFolders.delete(folderId);
+      else expandedFolders.add(folderId);
+      renderFolderTree(folders, onSelect);
     });
   });
+}
+
+export function resetFolderTreeExpansion() {
+  expandedFolders = new Set(['root']);
 }
 
 export function setCurrentFolderTitle(folderId) {
@@ -752,28 +771,45 @@ export function bindFolderModal(handlers) {
 
 // ----- Move Folder Modal -----
 let moveCardIds = [];
+let moveSelectedFolderId = null;
 
 export function openMoveModal(cardIds, folders) {
   if (!elements.moveModal) return;
   moveCardIds = cardIds;
+  moveSelectedFolderId = null;
 
-  // Populate folder select
-  if (elements.moveFolderSelect) {
-    function buildOptions(folderList, level = 0) {
+  // Populate folder list with radio cards
+  if (elements.moveFolderList) {
+    function buildList(folderList, level = 0) {
       return folderList.map(f => {
-        const prefix = '  '.repeat(level);
-        let html = `<option value="${f.id}">${prefix}${escapeHtml(f.name)}</option>`;
+        const isRoot = f.id === 'root';
+        const cardCount = isRoot
+          ? state.vocabulary.length
+          : state.getCardsInFolderTree ? state.getCardsInFolderTree(f.id).length : 0;
+        const indent = level > 0 ? ` style="--indent:${level * 1.5}rem"` : '';
+
+        let html = `
+          <label class="move-folder-option${isRoot ? ' is-root' : ''}" data-folder-id="${f.id}"${indent}>
+            <input type="radio" name="move-folder" value="${f.id}" ${moveSelectedFolderId === f.id ? 'checked' : ''} hidden>
+            <span class="move-folder-option__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                ${isRoot ? '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/>' : '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12"/>'}
+              </svg>
+            </span>
+            <span class="move-folder-option__name">${escapeHtml(f.name)}</span>
+            <span class="move-folder-option__count">${cardCount} từ</span>
+            <svg class="move-folder-option__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          </label>
+        `;
         if (f.children && f.children.length > 0) {
-          html += buildOptions(f.children, level + 1);
+          html += buildList(f.children, level + 1);
         }
         return html;
       }).join('');
     }
-    // Use the passed folders (which should be the full tree from getFolderTree)
-    // Prepend root folder if not included
     const root = state.getRootFolder();
     const allFolders = root ? [{ ...root, children: folders }] : folders;
-    elements.moveFolderSelect.innerHTML = buildOptions(allFolders);
+    elements.moveFolderList.innerHTML = buildList(allFolders);
   }
 
   // Update info
@@ -782,13 +818,14 @@ export function openMoveModal(cardIds, folders) {
   }
 
   elements.moveModal.classList.remove('hidden');
-  setTimeout(() => elements.moveFolderSelect?.focus(), 100);
+  setTimeout(() => elements.moveFolderList?.querySelector('input')?.focus(), 100);
 }
 
 export function closeMoveModal() {
   if (elements.moveModal) {
     elements.moveModal.classList.add('hidden');
     moveCardIds = [];
+    moveSelectedFolderId = null;
   }
 }
 
@@ -804,11 +841,26 @@ export function bindMoveModal(handlers) {
   if (elements.moveCancelBtn) {
     elements.moveCancelBtn.addEventListener('click', closeMoveModal);
   }
+
+  // Delegated click on folder options
+  if (elements.moveFolderList) {
+    elements.moveFolderList.addEventListener('click', (e) => {
+      const option = e.target.closest('.move-folder-option');
+      if (!option) return;
+      const folderId = option.dataset.folderId;
+      moveSelectedFolderId = folderId;
+      // Update radio
+      elements.moveFolderList.querySelectorAll('.move-folder-option').forEach(opt => {
+        opt.classList.toggle('selected', opt.dataset.folderId === folderId);
+        opt.querySelector('input').checked = opt.dataset.folderId === folderId;
+      });
+    });
+  }
+
   if (elements.moveConfirmBtn) {
     elements.moveConfirmBtn.addEventListener('click', () => {
-      const folderId = elements.moveFolderSelect?.value;
-      if (folderId && moveCardIds.length > 0) {
-        handlers.onMoveConfirm(moveCardIds, folderId);
+      if (moveSelectedFolderId && moveCardIds.length > 0) {
+        handlers.onMoveConfirm(moveCardIds, moveSelectedFolderId);
         closeMoveModal();
       }
     });
