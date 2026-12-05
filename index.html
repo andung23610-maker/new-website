@@ -529,36 +529,46 @@
     <div class="toast-container" id="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
 
     <!-- Dictionary Autocomplete Modal -->
-    <div class="dict-modal hidden" id="dict-modal" role="dialog" aria-modal="true" aria-labelledby="dict-modal-title">
-        <div class="dict-modal__backdrop"></div>
-        <div class="dict-modal__content">
-            <header class="dict-modal__header">
-                <h2 id="dict-modal-title">Tra từ điển</h2>
-                <button class="dict-modal__close" aria-label="Đóng">
+    <div class="modal modal--dict hidden" id="dict-modal" role="dialog" aria-modal="true" aria-labelledby="dict-modal-title">
+        <div class="modal__backdrop"></div>
+        <div class="modal__content">
+            <header class="modal__header">
+                <div class="modal__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/><polyline points="16 5 21 5 21 10"/><line x1="12" y1="11" x2="12" y2="19"/><path d="M21 15h-2a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 0 2-2h2"/></svg>
+                </div>
+                <div class="modal__heading">
+                    <h2 class="modal__title" id="dict-modal-title">Tra từ điển</h2>
+                </div>
+                <button class="modal__close" aria-label="Đóng">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             </header>
-            <div class="dict-modal__body">
-                <div class="dict-search">
-                    <input type="text" id="dict-search-input" class="input" placeholder="Nhập từ cần tra..." aria-label="Từ cần tra" autocomplete="off">
-                    <div class="dict-search-loading hidden" aria-hidden="true">🔍 Đang tìm...</div>
+            <div class="modal__body" style="flex: 1; overflow: hidden; display: flex; flex-direction: column; padding: 0;">
+                <div class="dict-search" style="padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--border-light);">
+                    <input type="text" id="dict-search-input" class="input" placeholder="Nhập từ cần tra..." aria-label="Từ cần tra" autocomplete="off" style="width: 100%;">
+                    <div class="dict-search-loading hidden" aria-hidden="true" style="margin-top: var(--space-2); font-size: var(--text-sm); color: var(--fg-muted); text-align: center;">🔍 Đang tìm...</div>
                 </div>
-                <div class="dict-results" id="dict-results" role="listbox" aria-label="Kết quả tra từ"></div>
+                <div class="dict-results" id="dict-results" role="listbox" aria-label="Kết quả tra từ" style="flex: 1; overflow-y: auto; padding: var(--space-4) var(--space-5);"></div>
             </div>
         </div>
     </div>
 
     <!-- Folder Modal -->
-    <div class="folder-modal hidden" id="folder-modal" role="dialog" aria-modal="true" aria-labelledby="folder-modal-title">
-        <div class="folder-modal__backdrop"></div>
-        <div class="folder-modal__content">
-            <header class="folder-modal__header">
-                <h2 id="folder-modal-title">Tạo thư mục mới</h2>
-                <button class="folder-modal__close" aria-label="Đóng">
+    <div class="modal hidden" id="folder-modal" role="dialog" aria-modal="true" aria-labelledby="folder-modal-title">
+        <div class="modal__backdrop"></div>
+        <div class="modal__content">
+            <header class="modal__header">
+                <div class="modal__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                </div>
+                <div class="modal__heading">
+                    <h2 class="modal__title" id="folder-modal-title">Tạo thư mục mới</h2>
+                </div>
+                <button class="modal__close" aria-label="Đóng">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             </header>
-            <div class="folder-modal__body">
+            <div class="modal__body">
                 <form id="folder-form">
                     <div class="form-group">
                         <label for="folder-name-input">Tên thư mục</label>
@@ -568,7 +578,7 @@
                         <label for="folder-parent-select">Thư mục cha</label>
                         <select id="folder-parent-select" class="input" aria-label="Thư mục cha"></select>
                     </div>
-                    <div class="folder-modal__actions">
+                    <div class="modal__actions">
                         <button type="button" class="btn btn--ghost" id="folder-cancel-btn">Hủy</button>
                         <button type="submit" class="btn btn--primary" id="folder-save-btn">Tạo</button>
                     </div>
@@ -577,94 +587,92 @@
         </div>
     </div>
 
-    <!-- Move Folder Modal -->
-    <div class="move-modal hidden" id="move-modal" role="dialog" aria-modal="true" aria-labelledby="move-modal-title">
-        <div class="move-modal__backdrop"></div>
-        <div class="move-modal__content">
-            <header class="move-modal__header">
-                <div class="move-modal__heading">
-                    <span class="move-modal__icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12"/></svg>
-                    </span>
-                    <div>
-                        <h2 id="move-modal-title">Di chuyển từ vựng</h2>
-                        <p class="move-modal__info" id="move-modal-info"></p>
-                    </div>
+    <!-- Move Vocabulary Modal -->
+    <div class="modal hidden" id="move-modal" role="dialog" aria-modal="true" aria-labelledby="move-modal-title">
+        <div class="modal__backdrop"></div>
+        <div class="modal__content">
+            <header class="modal__header">
+                <div class="modal__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12"/></svg>
                 </div>
-                <button class="move-modal__close" aria-label="Đóng">
+                <div class="modal__heading">
+                    <h2 class="modal__title" id="move-modal-title">Di chuyển từ vựng</h2>
+                    <p class="modal__subtitle" id="move-modal-info"></p>
+                </div>
+                <button class="modal__close" aria-label="Đóng">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             </header>
-            <div class="move-modal__body">
-                <p class="move-modal__label">Chọn thư mục đích</p>
+            <div class="modal__body">
+                <p class="modal__label" style="font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--fg-secondary); margin: 0 0 var(--space-3);">Chọn thư mục đích</p>
                 <div class="move-folder-list" id="move-folder-list" role="radiogroup" aria-label="Chọn thư mục đích"></div>
             </div>
-            <footer class="move-modal__actions">
+            <div class="modal__actions">
                 <button type="button" class="btn btn--ghost" id="move-cancel-btn">Hủy</button>
                 <button type="button" class="btn btn--primary" id="move-confirm-btn">Di chuyển</button>
-            </footer>
+            </div>
         </div>
     </div>
 
     <!-- Move Folder (as parent) Modal -->
-    <div class="move-folder-modal hidden" id="move-folder-modal" role="dialog" aria-modal="true" aria-labelledby="move-folder-modal-title">
-        <div class="move-folder-modal__backdrop"></div>
-        <div class="move-folder-modal__content">
-            <header class="move-folder-modal__header">
-                <div class="move-folder-modal__heading">
-                    <span class="move-folder-modal__icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12"/></svg>
-                    </span>
-                    <div>
-                        <h2 id="move-folder-modal-title">Di chuyển thư mục</h2>
-                        <p class="move-folder-modal__info">Chọn thư mục cha mới</p>
-                    </div>
+    <div class="modal hidden" id="move-folder-modal" role="dialog" aria-modal="true" aria-labelledby="move-folder-modal-title">
+        <div class="modal__backdrop"></div>
+        <div class="modal__content">
+            <header class="modal__header">
+                <div class="modal__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12"/></svg>
                 </div>
-                <button class="move-folder-modal__close" aria-label="Đóng">
+                <div class="modal__heading">
+                    <h2 class="modal__title" id="move-folder-modal-title">Di chuyển thư mục</h2>
+                    <p class="modal__subtitle">Chọn thư mục cha mới</p>
+                </div>
+                <button class="modal__close" aria-label="Đóng">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             </header>
-            <div class="move-folder-modal__body">
-                <p class="move-folder-modal__label">Chọn thư mục đích</p>
+            <div class="modal__body">
+                <p class="modal__label" style="font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--fg-secondary); margin: 0 0 var(--space-3);">Chọn thư mục đích</p>
                 <div class="move-folder-list" id="move-folder-list-2" role="radiogroup" aria-label="Chọn thư mục đích"></div>
             </div>
-            <footer class="move-folder-modal__actions">
+            <div class="modal__actions">
                 <button type="button" class="btn btn--ghost" id="move-folder-cancel-btn">Hủy</button>
                 <button type="button" class="btn btn--primary" id="move-folder-confirm-btn">Di chuyển</button>
-            </footer>
+            </div>
         </div>
     </div>
 
     <!-- Danger Zone Confirmation Modal -->
-    <div class="danger-modal hidden" id="danger-modal" role="dialog" aria-modal="true" aria-labelledby="danger-modal-title">
-        <div class="danger-modal__backdrop"></div>
-        <div class="danger-modal__content">
-            <header class="danger-modal__header">
-                <div class="danger-modal__icon" aria-hidden="true">
+    <div class="modal modal--danger hidden" id="danger-modal" role="dialog" aria-modal="true" aria-labelledby="danger-modal-title">
+        <div class="modal__backdrop"></div>
+        <div class="modal__content">
+            <header class="modal__header">
+                <div class="modal__icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                 </div>
-                <h2 id="danger-modal-title">Xóa tất cả dữ liệu?</h2>
-                <button class="danger-modal__close" aria-label="Đóng">
+                <div class="modal__heading">
+                    <h2 class="modal__title" id="danger-modal-title">Xóa tất cả dữ liệu?</h2>
+                </div>
+                <button class="modal__close" aria-label="Đóng">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             </header>
-            <div class="danger-modal__body">
-                <p class="danger-modal__warning">Hành động này sẽ xóa vĩnh viễn:</p>
-                <ul class="danger-modal__list">
-                    <li>Tất cả thẻ từ vựng và thư mục</li>
-                    <li>Lịch sử ôn tập và thống kê</li>
+            <div class="modal__body">
+                <p style="font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--fg-secondary); margin: 0 0 var(--space-3);">Hành động này sẽ xóa vĩnh viễn:</p>
+                <ul style="margin: 0 0 var(--space-4); padding-left: var(--space-5); font-size: var(--text-sm); color: var(--fg-secondary); line-height: var(--leading-relaxed);">
+                    <li style="margin-bottom: var(--space-2);">Tất cả thẻ từ vựng và thư mục</li>
+                    <li style="margin-bottom: var(--space-2);">Lịch sử ôn tập và thống kê</li>
                     <li>Cài đặt cá nhân hóa</li>
                 </ul>
-                <p class="danger-modal__note">Không thể hoàn tác. Hãy chắc chắn trước khi tiếp tục.</p>
-                <div class="danger-modal__confirm">
+                <p style="font-size: var(--text-sm); color: var(--fg-tertiary); margin: 0 0 var(--space-5);">Không thể hoàn tác. Hãy chắc chắn trước khi tiếp tục.</p>
+                <div style="margin-bottom: var(--space-2);">
                     <label for="danger-confirm-input" class="visually-hidden">Gõ "XÓA" để xác nhận</label>
-                    <input type="text" id="danger-confirm-input" class="input input--mono" placeholder='Gõ "XÓA"' aria-label="Gõ XÓA để xác nhận xóa tất cả dữ liệu" autocomplete="off" maxlength="3">
+                    <input type="text" id="danger-confirm-input" class="input input--mono" placeholder='Gõ "XÓA"' aria-label="Gõ XÓA để xác nhận xóa tất cả dữ liệu" autocomplete="off" maxlength="3" style="width: 100%;">
                 </div>
             </div>
-            <footer class="danger-modal__actions">
+            <div class="modal__actions">
                 <button type="button" class="btn btn--ghost" id="danger-cancel-btn">Hủy</button>
                 <button type="button" class="btn btn--danger" id="danger-confirm-btn" disabled>Xóa tất cả</button>
-            </footer>
+            </div>
         </div>
     </div>
 

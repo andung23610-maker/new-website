@@ -94,7 +94,9 @@ export function initUIElements() {
     themeOptions: document.querySelectorAll('input[name="theme"]'),
     sidebarCollapsed: document.getElementById('sidebar-collapsed'),
     dailyNewLimit: document.getElementById('daily-new-limit'),
+    dailyNewLimitValue: document.getElementById('daily-new-limit-value'),
     dailyReviewLimit: document.getElementById('daily-review-limit'),
+    dailyReviewLimitValue: document.getElementById('daily-review-limit-value'),
     completionSound: document.getElementById('completion-sound'),
     ttsVoiceSelect: document.getElementById('tts-voice-select'),
     ttsRate: document.getElementById('tts-rate'),
@@ -105,29 +107,35 @@ export function initUIElements() {
     exportAnkiBtn: document.getElementById('export-anki-btn'),
     importFile: document.getElementById('import-file'),
     clearDataBtn: document.getElementById('clear-data-btn'),
+    // Danger modal
+    dangerModal: document.getElementById('danger-modal'),
+    dangerConfirmInput: document.getElementById('danger-confirm-input'),
+    dangerConfirmBtn: document.getElementById('danger-confirm-btn'),
+    dangerCancelBtn: document.getElementById('danger-cancel-btn'),
+    dangerModalClose: document.querySelector('.danger-modal__close'),
 
     // Toast
     toastContainer: document.getElementById('toast-container'),
 
     // Dictionary Modal
     dictModal: document.getElementById('dict-modal'),
-    dictModalClose: document.querySelector('.dict-modal__close'),
+    dictModalClose: document.querySelector('#dict-modal .modal__close'),
     dictSearchInput: document.getElementById('dict-search-input'),
     dictResults: document.getElementById('dict-results'),
     dictSearchLoading: document.querySelector('.dict-search-loading'),
 
     // Folder Modal
     folderModal: document.getElementById('folder-modal'),
-    folderModalClose: document.querySelector('.folder-modal__close'),
+    folderModalClose: document.querySelector('#folder-modal .modal__close'),
     folderForm: document.getElementById('folder-form'),
     folderNameInput: document.getElementById('folder-name-input'),
     folderParentSelect: document.getElementById('folder-parent-select'),
     folderCancelBtn: document.getElementById('folder-cancel-btn'),
     folderSaveBtn: document.getElementById('folder-save-btn'),
 
-    // Move Folder Modal
+    // Move Vocabulary Modal
     moveModal: document.getElementById('move-modal'),
-    moveModalClose: document.querySelector('.move-modal__close'),
+    moveModalClose: document.querySelector('#move-modal .modal__close'),
     moveFolderList: document.getElementById('move-folder-list'),
     moveModalInfo: document.getElementById('move-modal-info'),
     moveCancelBtn: document.getElementById('move-cancel-btn'),
@@ -135,34 +143,69 @@ export function initUIElements() {
 
     // Move Folder (as parent) Modal
     moveFolderModal: document.getElementById('move-folder-modal'),
-    moveFolderModalClose: document.querySelector('.move-folder-modal__close'),
+    moveFolderModalClose: document.querySelector('#move-folder-modal .modal__close'),
     moveFolderList2: document.getElementById('move-folder-list-2'),
     moveFolderCancelBtn: document.getElementById('move-folder-cancel-btn'),
-    moveFolderConfirmBtn: document.getElementById('move-folder-confirm-btn')
+    moveFolderConfirmBtn: document.getElementById('move-folder-confirm-btn'),
+
+    // Danger Modal
+    dangerModal: document.getElementById('danger-modal'),
+    dangerModalClose: document.querySelector('#danger-modal .modal__close'),
+    dangerConfirmInput: document.getElementById('danger-confirm-input'),
+    dangerConfirmBtn: document.getElementById('danger-confirm-btn'),
+    dangerCancelBtn: document.getElementById('danger-cancel-btn')
   };
 }
 
 // ----- Toast System -----
-export function showToast(message, type = 'info') {
+export function showToast(message, type = 'info', options = {}) {
   const container = elements.toastContainer;
   if (!container) return;
 
   const toast = document.createElement('div');
-  toast.className = `toast ${type}`;
+  // Map old type names to new ones
+  const typeMap = { success: 'success', error: 'error', warning: 'warning', info: 'info' };
+  const toastType = typeMap[type] || 'info';
+  toast.className = `toast toast--${toastType}`;
 
   const icons = {
-    success: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',
-    error: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
-    warning: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
-    info: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+    success: '<svg class="toast__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>',
+    error: '<svg class="toast__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+    warning: '<svg class="toast__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    info: '<svg class="toast__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
   };
 
-  toast.innerHTML = `${icons[type] || icons.info}<span class="toast-message">${escapeHtml(message)}</span><button class="toast-close" aria-label="Đóng">&times;</button>`;
+  let actionHtml = '';
+  if (options.action) {
+    actionHtml = `<button class="toast__action" type="button">${escapeHtml(options.action.label)}</button>`;
+  }
 
-  toast.querySelector('.toast-close').addEventListener('click', () => {
-    toast.style.animation = 'toastIn 0.2s ease-out reverse';
+  toast.innerHTML = `
+    ${icons[toastType] || icons.info}
+    <div class="toast__content">
+      <div class="toast__message">${escapeHtml(message)}</div>
+      ${actionHtml}
+    </div>
+    <button class="toast__close" aria-label="Đóng">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  `;
+
+  const closeBtn = toast.querySelector('.toast__close');
+  const removeToast = () => {
+    toast.classList.add('removing');
     setTimeout(() => toast.remove(), 200);
-  });
+  };
+
+  closeBtn.addEventListener('click', removeToast);
+
+  if (options.action) {
+    const actionBtn = toast.querySelector('.toast__action');
+    actionBtn.addEventListener('click', () => {
+      options.action.handler();
+      removeToast();
+    });
+  }
 
   container.appendChild(toast);
 
@@ -170,8 +213,7 @@ export function showToast(message, type = 'info') {
   const duration = type === 'error' ? 5000 : 3000;
   setTimeout(() => {
     if (toast.parentNode) {
-      toast.style.animation = 'toastIn 0.2s ease-out reverse';
-      setTimeout(() => toast.remove(), 200);
+      removeToast();
     }
   }, duration);
 }
@@ -1359,9 +1401,17 @@ export function renderSettings() {
     elements.sidebarCollapsed.checked = s.sidebarCollapsed;
   }
 
-  // Limits
-  if (elements.dailyNewLimit) elements.dailyNewLimit.value = s.dailyNewLimit;
-  if (elements.dailyReviewLimit) elements.dailyReviewLimit.value = s.dailyReviewLimit;
+  // Limits (sliders with value outputs)
+  if (elements.dailyNewLimit) {
+    elements.dailyNewLimit.value = s.dailyNewLimit;
+    elements.dailyNewLimit.style.setProperty('--progress', `${((s.dailyNewLimit - 1) / 99) * 100}%`);
+  }
+  if (elements.dailyNewLimitValue) elements.dailyNewLimitValue.value = s.dailyNewLimit;
+  if (elements.dailyReviewLimit) {
+    elements.dailyReviewLimit.value = s.dailyReviewLimit;
+    elements.dailyReviewLimit.style.setProperty('--progress', `${((s.dailyReviewLimit - 1) / 499) * 100}%`);
+  }
+  if (elements.dailyReviewLimitValue) elements.dailyReviewLimitValue.value = s.dailyReviewLimit;
 
   // Sound
   if (elements.completionSound) elements.completionSound.checked = s.completionSound;
@@ -1370,8 +1420,10 @@ export function renderSettings() {
   if (elements.ttsVoiceSelect) tts.populateVoiceSelect(elements.ttsVoiceSelect);
   if (elements.ttsRate) {
     elements.ttsRate.value = tts.getRate();
-    elements.ttsRateValue.textContent = tts.getRate().toFixed(2) + 'x';
+    const pct = ((tts.getRate() - 0.5) / 1.0) * 100;
+    elements.ttsRate.style.setProperty('--progress', `${pct}%`);
   }
+  if (elements.ttsRateValue) elements.ttsRateValue.value = tts.getRate().toFixed(2) + 'x';
 }
 
 export function bindSettings(handlers) {
@@ -1389,13 +1441,23 @@ export function bindSettings(handlers) {
     });
   }
 
-  // Limits
+  // Limits — sliders with live value update
   if (elements.dailyNewLimit) {
+    elements.dailyNewLimit.addEventListener('input', () => {
+      const val = parseInt(elements.dailyNewLimit.value, 10);
+      elements.dailyNewLimit.style.setProperty('--progress', `${((val - 1) / 99) * 100}%`);
+      if (elements.dailyNewLimitValue) elements.dailyNewLimitValue.value = val;
+    });
     elements.dailyNewLimit.addEventListener('change', () => {
       handlers.onLimitChange('dailyNewLimit', parseInt(elements.dailyNewLimit.value, 10));
     });
   }
   if (elements.dailyReviewLimit) {
+    elements.dailyReviewLimit.addEventListener('input', () => {
+      const val = parseInt(elements.dailyReviewLimit.value, 10);
+      elements.dailyReviewLimit.style.setProperty('--progress', `${((val - 1) / 499) * 100}%`);
+      if (elements.dailyReviewLimitValue) elements.dailyReviewLimitValue.value = val;
+    });
     elements.dailyReviewLimit.addEventListener('change', () => {
       handlers.onLimitChange('dailyReviewLimit', parseInt(elements.dailyReviewLimit.value, 10));
     });
@@ -1420,8 +1482,10 @@ export function bindSettings(handlers) {
   if (elements.ttsRate) {
     elements.ttsRate.addEventListener('input', () => {
       const rate = parseFloat(elements.ttsRate.value);
+      const pct = ((rate - 0.5) / 1.0) * 100;
+      elements.ttsRate.style.setProperty('--progress', `${pct}%`);
       handlers.onRateChange(rate);
-      if (elements.ttsRateValue) elements.ttsRateValue.textContent = rate.toFixed(2) + 'x';
+      if (elements.ttsRateValue) elements.ttsRateValue.value = rate.toFixed(2) + 'x';
     });
   }
 
@@ -1436,6 +1500,65 @@ export function bindSettings(handlers) {
   if (elements.exportAnkiBtn) elements.exportAnkiBtn.addEventListener('click', () => handlers.onExport('anki'));
   if (elements.importFile) elements.importFile.addEventListener('change', e => handlers.onImport(e));
   if (elements.clearDataBtn) elements.clearDataBtn.addEventListener('click', () => handlers.onClearData());
+
+  // Danger Zone Modal
+  bindDangerModal(handlers);
+}
+
+function bindDangerModal(handlers) {
+  const openDangerModal = () => {
+    if (elements.dangerModal && elements.dangerConfirmInput && elements.dangerConfirmBtn) {
+      elements.dangerConfirmInput.value = '';
+      elements.dangerConfirmBtn.disabled = true;
+      elements.dangerModal.classList.remove('hidden');
+      setTimeout(() => elements.dangerConfirmInput?.focus(), 100);
+    }
+  };
+
+  const closeDangerModal = () => {
+    if (elements.dangerModal) {
+      elements.dangerModal.classList.add('hidden');
+      if (elements.dangerConfirmInput) elements.dangerConfirmInput.value = '';
+      if (elements.dangerConfirmBtn) elements.dangerConfirmBtn.disabled = true;
+    }
+  };
+
+  const checkConfirmInput = () => {
+    if (elements.dangerConfirmInput && elements.dangerConfirmBtn) {
+      const value = elements.dangerConfirmInput.value.trim().toUpperCase();
+      elements.dangerConfirmBtn.disabled = value !== 'XÓA';
+    }
+  };
+
+  // Open from clear data button
+  if (elements.clearDataBtn) {
+    elements.clearDataBtn.addEventListener('click', openDangerModal);
+  }
+
+  // Close handlers
+  if (elements.dangerCancelBtn) elements.dangerCancelBtn.addEventListener('click', closeDangerModal);
+  if (elements.dangerModalClose) elements.dangerModalClose.addEventListener('click', closeDangerModal);
+  if (elements.dangerModal) {
+    elements.dangerModal.addEventListener('click', e => {
+      if (e.target === elements.dangerModal) closeDangerModal();
+    });
+  }
+
+  // Confirm input validation
+  if (elements.dangerConfirmInput) {
+    elements.dangerConfirmInput.addEventListener('input', checkConfirmInput);
+    elements.dangerConfirmInput.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeDangerModal();
+    });
+  }
+
+  // Confirm delete
+  if (elements.dangerConfirmBtn) {
+    elements.dangerConfirmBtn.addEventListener('click', () => {
+      handlers.onClearData();
+      closeDangerModal();
+    });
+  }
 }
 
 // ----- Dictionary Modal -----
