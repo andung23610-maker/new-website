@@ -47,6 +47,61 @@ A clean, Vietnamese-first vocabulary workspace inspired by luyennoi.com. Green/t
   --error-600:   #dc2626;
   --error-700:   #b91c1c;
 
+  /* Semantic Accents — Learning States */
+  /* Learn (Blue) — new cards / learning */
+  --accent-learn-50:  #eff6ff;
+  --accent-learn-100: #dbeafe;
+  --accent-learn-200: #bfdbfe;
+  --accent-learn-300: #93c5fd;
+  --accent-learn-400: #60a5fa;
+  --accent-learn-500: #3b82f6;
+  --accent-learn-600: #2563eb;
+  --accent-learn-700: #1d4ed8;
+  --accent-learn-800: #1e40af;
+  --accent-learn-900: #1e3a8a;
+
+  /* Review (Amber) — review queue */
+  --accent-review-50:  #fffbeb;
+  --accent-review-100: #fef3c7;
+  --accent-review-200: #fde68a;
+  --accent-review-300: #fcd34d;
+  --accent-review-400: #fbbf24;
+  --accent-review-500: #f59e0b;
+  --accent-review-600: #d97706;
+  --accent-review-700: #b45309;
+  --accent-review-800: #92400e;
+  --accent-review-900: #78350f;
+
+  /* Master (Violet) — mastered / easy */
+  --accent-master-50:  #f5f3ff;
+  --accent-master-100: #ede9fe;
+  --accent-master-200: #ddd6fe;
+  --accent-master-300: #c4b5fd;
+  --accent-master-400: #a78bfa;
+  --accent-master-500: #8b5cf6;
+  --accent-master-600: #7c3aed;
+  --accent-master-700: #6d28d9;
+  --accent-master-800: #5b21b6;
+  --accent-master-900: #4c1d95;
+
+  /* Streak (Red) — streak fire */
+  --accent-streak-50:  #fef2f2;
+  --accent-streak-100: #fee2e2;
+  --accent-streak-200: #fecaca;
+  --accent-streak-300: #fca5a5;
+  --accent-streak-400: #f87171;
+  --accent-streak-500: #ef4444;
+  --accent-streak-600: #dc2626;
+  --accent-streak-700: #b91c1c;
+  --accent-streak-800: #991b1b;
+  --accent-streak-900: #7f1d1d;
+
+  /* Base semantic aliases (for backward compat) */
+  --accent-learn:   var(--accent-learn-500);
+  --accent-review:  var(--accent-review-500);
+  --accent-master:  var(--accent-master-500);
+  --accent-streak:  var(--accent-streak-500);
+
   /* Light Theme (default) */
   --bg-primary:   #ffffff;
   --bg-secondary: #f0fdf4;  /* Subtle green tint */
@@ -124,6 +179,8 @@ A clean, Vietnamese-first vocabulary workspace inspired by luyennoi.com. Green/t
   --radius-xl: 20px;
   --radius-2xl: 28px;
   --radius-full: 9999px;
+  --radius-card: 16px;
+  --radius-pill: 9999px;
 
   --elev-1: var(--shadow-1);
   --elev-2: var(--shadow-2);
@@ -135,10 +192,12 @@ A clean, Vietnamese-first vocabulary workspace inspired by luyennoi.com. Green/t
   --duration-base: 200ms;
   --duration-slow: 350ms;
   --duration-flip: 500ms;
+  --duration-stagger: 80ms;
 
   --ease-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-flip: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-stagger: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Dark Theme - Charcoal (Luyện Nói style) */
@@ -178,6 +237,7 @@ A clean, Vietnamese-first vocabulary workspace inspired by luyennoi.com. Green/t
   --duration-base: 1ms;
   --duration-slow: 1ms;
   --duration-flip: 1ms;
+  --duration-stagger: 1ms;
 }
 
 [data-low-power-held] {
@@ -194,6 +254,7 @@ A clean, Vietnamese-first vocabulary workspace inspired by luyennoi.com. Green/t
     --duration-base: 1ms;
     --duration-slow: 1ms;
     --duration-flip: 1ms;
+    --duration-stagger: 1ms;
   }
 }
 ```
