@@ -47,10 +47,20 @@ export function initUIElements() {
     reviewCardFront: document.getElementById('review-card-front'),
     reviewCardBack: document.getElementById('review-card-back'),
     reviewWord: document.getElementById('review-word'),
-    reviewMeaning: document.getElementById('review-meaning'),
-    reviewMeta: document.getElementById('review-meta'),
-    reviewActions: document.getElementById('review-actions'),
-    gradeBtns: document.querySelectorAll('[data-grade]'),
+    reviewPronunciation: document.getElementById('review-pronunciation'),
+    reviewMeaningVn: document.getElementById('review-meaning-vn'),
+    reviewMeaningEn: document.getElementById('review-meaning-en'),
+    reviewExample: document.getElementById('review-example'),
+    reviewTags: document.getElementById('review-tags'),
+    reviewFrontHint: document.getElementById('review-front-hint'),
+    reviewBackHint: document.getElementById('review-back-hint'),
+    reviewGradeBar: document.getElementById('review-grade-bar'),
+    gradePills: document.querySelectorAll('.grade-pill'),
+    intervalAgain: document.getElementById('interval-again'),
+    intervalHard: document.getElementById('interval-hard'),
+    intervalGood: document.getElementById('interval-good'),
+    intervalEasy: document.getElementById('interval-easy'),
+    progressRingFg: document.querySelector('.progress-ring__fg'),
 
     // View: Stats
     viewStats: document.getElementById('view-stats'),
@@ -349,40 +359,158 @@ export function renderReview() {
   const progress = state.getReviewProgress();
   const card = progress.card;
 
+  // Update progress numbers
   if (elements.reviewCurrent) elements.reviewCurrent.textContent = progress.current || 0;
   if (elements.reviewTotal) elements.reviewTotal.textContent = progress.total || 0;
 
+  // Update progress ring
+  updateProgressRing(progress.current || 0, progress.total || 0);
+
   if (!card) {
     if (elements.reviewWord) elements.reviewWord.textContent = 'Chưa có thẻ đến hạn';
-    if (elements.reviewMeaning) elements.reviewMeaning.textContent = 'Hãy thêm thẻ trong tab Tài liệu';
-    if (elements.reviewMeta) elements.reviewMeta.innerHTML = '';
+    if (elements.reviewMeaningVn) elements.reviewMeaningVn.textContent = 'Hãy thêm thẻ trong tab Tài liệu';
+    if (elements.reviewMeaningEn) elements.reviewMeaningEn.textContent = '';
+    if (elements.reviewExample) elements.reviewExample.textContent = '';
+    if (elements.reviewTags) elements.reviewTags.innerHTML = '';
+    if (elements.reviewPronunciation) elements.reviewPronunciation.textContent = '';
     if (elements.reviewFlashcard) elements.reviewFlashcard.classList.remove('flipped');
     if (elements.reviewCardBack) elements.reviewCardBack.setAttribute('aria-hidden', 'true');
     if (elements.reviewCardFront) elements.reviewCardFront.setAttribute('aria-hidden', 'false');
+    if (elements.reviewFlashcard) elements.reviewFlashcard.setAttribute('aria-pressed', 'false');
     setReviewActionsDisabled(true);
     return;
   }
 
   setReviewActionsDisabled(false);
+
+  // Front face
   if (elements.reviewWord) elements.reviewWord.textContent = card.front;
-  if (elements.reviewMeaning) elements.reviewMeaning.textContent = card.back;
+
+  // Pronunciation (try to extract from back or generate)
+  const pronunciation = extractPronunciation(card.back);
+  if (elements.reviewPronunciation) {
+    elements.reviewPronunciation.textContent = pronunciation || '';
+    elements.reviewPronunciation.style.display = pronunciation ? 'inline-block' : 'none';
+  }
+
+  // Back face
+  const { meaningVn, meaningEn, example } = parseBackContent(card.back);
+  if (elements.reviewMeaningVn) elements.reviewMeaningVn.textContent = meaningVn || card.back;
+  if (elements.reviewMeaningEn) elements.reviewMeaningEn.textContent = meaningEn || '';
+  if (elements.reviewMeaningEn) elements.reviewMeaningEn.style.display = meaningEn ? 'block' : 'none';
+  if (elements.reviewExample) {
+    elements.reviewExample.textContent = example || '';
+    elements.reviewExample.style.display = example ? 'block' : 'none';
+  }
 
   // Tags
-  if (elements.reviewMeta) {
+  if (elements.reviewTags) {
     if (card.tags && card.tags.length > 0) {
-      elements.reviewMeta.innerHTML = card.tags.map(tag =>
+      elements.reviewTags.innerHTML = card.tags.map(tag =>
         `<span class="review-card-tag">${escapeHtml(tag)}</span>`
       ).join('');
     } else {
-      elements.reviewMeta.innerHTML = '';
+      elements.reviewTags.innerHTML = '';
     }
   }
+
+  // Update interval labels on grade pills
+  updateGradeIntervals(card);
 
   // Reset flip
   if (elements.reviewFlashcard) elements.reviewFlashcard.classList.remove('flipped');
   if (elements.reviewCardBack) elements.reviewCardBack.setAttribute('aria-hidden', 'true');
   if (elements.reviewCardFront) elements.reviewCardFront.setAttribute('aria-hidden', 'false');
   if (elements.reviewFlashcard) elements.reviewFlashcard.setAttribute('aria-pressed', 'false');
+}
+
+function updateProgressRing(current, total) {
+  if (!elements.progressRingFg) return;
+  const circumference = 2 * Math.PI * 44; // 276.46
+  const progress = total > 0 ? current / total : 0;
+  const offset = circumference * (1 - progress);
+  elements.progressRingFg.style.strokeDashoffset = offset;
+}
+
+function extractPronunciation(backContent) {
+  // Try to find pronunciation in brackets like [/word/] or (word)
+  const bracketMatch = backContent.match(/[\[\(]([\/\\][^\]]+[\/\\])[\]\)]/);
+  if (bracketMatch) return bracketMatch[1];
+  const parenMatch = backContent.match(/[\[\(]([^\]\)]+)[\]\)]/);
+  if (parenMatch && parenMatch[1].length < 30) return parenMatch[1];
+  return '';
+}
+
+function parseBackContent(backContent) {
+  // Parse back content for VN meaning, EN meaning, example
+  // Format could be: "VN meaning | EN meaning" or "VN meaning\nEN meaning\nExample: ..."
+  let meaningVn = backContent;
+  let meaningEn = '';
+  let example = '';
+
+  // Try to split by common separators
+  const pipeSplit = backContent.split('|').map(s => s.trim());
+  if (pipeSplit.length >= 2) {
+    meaningVn = pipeSplit[0];
+    meaningEn = pipeSplit.slice(1).join(' | ');
+  }
+
+  // Try to find example (lines starting with "Ví dụ:", "Example:", "➤", "→")
+  const lines = backContent.split('\n');
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (/^(ví dụ|example|➤|→|>>)\s*/i.test(trimmed)) {
+      example = trimmed.replace(/^(ví dụ|example|➤|→|>>)\s*/i, '');
+      break;
+    }
+  }
+
+  return { meaningVn, meaningEn, example };
+}
+
+function updateGradeIntervals(card) {
+  const cardState = state.getCardState(card.id);
+  if (!cardState) return;
+
+  const nextIntervals = calculateNextIntervals(cardState);
+
+  if (elements.intervalAgain) elements.intervalAgain.textContent = formatInterval(nextIntervals.again);
+  if (elements.intervalHard) elements.intervalHard.textContent = formatInterval(nextIntervals.hard);
+  if (elements.intervalGood) elements.intervalGood.textContent = formatInterval(nextIntervals.good);
+  if (elements.intervalEasy) elements.intervalEasy.textContent = formatInterval(nextIntervals.easy);
+}
+
+function calculateNextIntervals(cardState) {
+  const { easeFactor, interval, repetitions } = cardState;
+
+  // Again (grade 0) - 1 minute
+  const again = 1 / 1440; // days
+
+  // Hard (grade 1) - 10 minutes
+  const hard = 10 / 1440; // days
+
+  // Good (grade 3) - SM-2
+  let good;
+  if (repetitions === 0) good = 1;
+  else if (repetitions === 1) good = 6;
+  else good = Math.round(interval * easeFactor);
+
+  // Easy (grade 5) - SM-2 * 1.3
+  let easy;
+  if (repetitions === 0) easy = 4;
+  else if (repetitions === 1) easy = 8;
+  else easy = Math.round(interval * easeFactor * 1.3);
+
+  return { again, hard, good, easy };
+}
+
+function formatInterval(days) {
+  if (days < 1/1440) return '<1p';
+  if (days < 1/60) return `${Math.round(days * 1440)}p`; // minutes
+  if (days < 1) return `${Math.round(days * 24)}g`; // hours
+  if (days < 30) return `${Math.round(days)}ng`; // days
+  if (days < 365) return `${Math.round(days / 30)}th`; // months
+  return `${Math.round(days / 365)}n`; // years
 }
 
 function setReviewActionsDisabled(disabled) {
@@ -411,7 +539,7 @@ export function bindReviewFlip(handler) {
 }
 
 export function bindGradeButtons(handler) {
-  elements.gradeBtns?.forEach(btn => {
+  elements.gradePills?.forEach(btn => {
     btn.addEventListener('click', () => {
       const grade = parseInt(btn.dataset.grade, 10);
       handler(grade);
@@ -555,7 +683,7 @@ export function renderVocabularyList(vocab = null) {
 
   tbody.innerHTML = list.map((card, index) => {
     const dueDate = card.dueDate ? new Date(card.dueDate).toLocaleDateString('vi-VN') : '—';
-    const interval = card.interval ? formatInterval(card.interval) : '—';
+    const interval = card.interval ? formatIntervalVocab(card.interval) : '—';
     const tags = card.tags && card.tags.length > 0 ? card.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('') : '<span class="tag tag--empty">—</span>';
     const easeFactor = card.easeFactor ? card.easeFactor.toFixed(2) : '2.50';
     const repetitions = card.repetitions || 0;
@@ -600,7 +728,7 @@ export function renderVocabularyList(vocab = null) {
   }).join('');
 }
 
-function formatInterval(minutes) {
+function formatIntervalVocab(minutes) {
   if (minutes < 60) return `${minutes}p`;
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `${hours}g`;

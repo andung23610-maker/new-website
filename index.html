@@ -148,57 +148,80 @@
 
             <!-- View: Flashcards (Review Queue) -->
             <section class="view hidden" id="view-flashcards" role="tabpanel" aria-labelledby="flashcards-tab">
-                <div class="review-header">
-                    <div class="review-progress" role="status" aria-live="polite">
-                        <span id="review-current">0</span> / <span id="review-total">0</span> thẻ đến hạn
+                <div class="review-header" role="banner">
+                    <div class="review-progress-ring" aria-label="Tiến độ ôn tập">
+                        <svg class="progress-ring" viewBox="0 0 100 100" role="img" aria-labelledby="progress-ring-title">
+                            <title id="progress-ring-title">Tiến độ ôn tập</title>
+                            <circle class="progress-ring__bg" cx="50" cy="50" r="44" stroke-width="6" fill="none"/>
+                            <circle class="progress-ring__fg" cx="50" cy="50" r="44" stroke-width="6" fill="none"
+                                    stroke-dasharray="276.46" stroke-dashoffset="276.46"
+                                    stroke-linecap="round" transform="rotate(-90 50 50)"/>
+                        </svg>
+                        <div class="progress-ring__label">
+                            <span id="review-current" class="progress-ring__current">0</span>
+                            <span class="progress-ring__divider" aria-hidden="true">/</span>
+                            <span id="review-total" class="progress-ring__total">0</span>
+                        </div>
                     </div>
-                    <div class="review-filters">
+                    <div class="review-filters" role="group" aria-label="Bộ lọc thẻ">
                         <button class="filter-btn active" data-filter="due" aria-pressed="true">Đến hạn</button>
                         <button class="filter-btn" data-filter="new" aria-pressed="false">Mới</button>
                         <button class="filter-btn" data-filter="all" aria-pressed="false">Tất cả</button>
                     </div>
                 </div>
-                <div class="review-card-container" id="review-card-container">
-                    <div class="review-flashcard" id="review-flashcard" role="button" tabindex="0" aria-label="Nhấn Space để lật thẻ" aria-pressed="false">
-                        <div class="review-card-face review-card-front" id="review-card-front">
-                            <div class="review-card-content">
-                                <p class="review-card-word" id="review-word">Chưa có thẻ đến hạn</p>
-                                <p class="review-card-hint" aria-hidden="true">Nhấn Space hoặc click để lật</p>
+
+                <div class="review-focus" id="review-focus">
+                    <div class="review-card-container" id="review-card-container">
+                        <div class="review-flashcard" id="review-flashcard" role="button" tabindex="0" aria-label="Nhấn Space để lật thẻ" aria-pressed="false">
+                            <!-- Front Face -->
+                            <div class="review-card-face review-card-front" id="review-card-front" aria-hidden="false">
+                                <div class="review-card-inner">
+                                    <div class="review-card-pronunciation" id="review-pronunciation" aria-live="polite"></div>
+                                    <p class="review-card-word" id="review-word">Chưa có thẻ đến hạn</p>
+                                    <p class="review-card-hint" id="review-front-hint" aria-hidden="true">Nhấn <kbd>Space</kbd> hoặc click để lật</p>
+                                </div>
                             </div>
-                        </div>
-                        <div class="review-card-face review-card-back" id="review-card-back" aria-hidden="true">
-                            <div class="review-card-content">
-                                <p class="review-card-meaning" id="review-meaning">Hãy thêm thẻ trong tab Tài liệu</p>
-                                <div class="review-card-meta" id="review-meta"></div>
-                                <p class="review-card-hint" aria-hidden="true">Chấm điểm để lập lịch ôn tập</p>
+
+                            <!-- Back Face -->
+                            <div class="review-card-face review-card-back" id="review-card-back" aria-hidden="true">
+                                <div class="review-card-inner">
+                                    <p class="review-card-meaning-vn" id="review-meaning-vn">Hãy thêm thẻ trong tab Tài liệu</p>
+                                    <p class="review-card-meaning-en" id="review-meaning-en"></p>
+                                    <p class="review-card-example" id="review-example"></p>
+                                    <div class="review-card-tags" id="review-tags" aria-label="Thẻ từ vựng"></div>
+                                    <p class="review-card-hint" id="review-back-hint" aria-hidden="true">Chấm điểm: <kbd>1</kbd> Lại · <kbd>2</kbd> Khó · <kbd>3</kbd> Tốt · <kbd>4</kbd> Dễ</p>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="review-actions" id="review-actions" role="group" aria-label="Chấm điểm thẻ">
-                    <button class="btn btn--danger btn--lg" data-grade="0" aria-label="Lại (1 phút) - Phím 1" title="Lại (1p) - Phím 1">
-                        <span class="btn-label">Lại</span>
-                        <span class="btn-interval">1p</span>
-                        <kbd class="btn-key">1</kbd>
-                    </button>
-                    <button class="btn btn--warning btn--lg" data-grade="1" aria-label="Khó (10 phút) - Phím 2" title="Khó (10p) - Phím 2">
-                        <span class="btn-label">Khó</span>
-                        <span class="btn-interval">10p</span>
-                        <kbd class="btn-key">2</kbd>
-                    </button>
-                    <button class="btn btn--primary btn--lg" data-grade="3" aria-label="Tốt (1 ngày) - Phím 3" title="Tốt (1ng) - Phím 3">
-                        <span class="btn-label">Tốt</span>
-                        <span class="btn-interval">1ng</span>
-                        <kbd class="btn-key">3</kbd>
-                    </button>
-                    <button class="btn btn--success btn--lg" data-grade="5" aria-label="Dễ (4 ngày) - Phím 4" title="Dễ (4ng) - Phím 4">
-                        <span class="btn-label">Dễ</span>
-                        <span class="btn-interval">4ng</span>
-                        <kbd class="btn-key">4</kbd>
-                    </button>
-                </div>
-                <div class="review-shortcuts" aria-hidden="true">
-                    <kbd>Space</kbd> lật &nbsp; <kbd>←/→</kbd> prev/next &nbsp; <kbd>1-4</kbd> chấm điểm
+
+                    <!-- Grade Buttons as Bottom Bar -->
+                    <div class="review-grade-bar" id="review-grade-bar" role="group" aria-label="Chấm điểm thẻ">
+                        <button class="grade-pill grade-pill--again" data-grade="0" aria-label="Lại (1 phút) - Phím 1" title="Lại (1p) - Phím 1">
+                            <span class="grade-pill__label">Lại</span>
+                            <span class="grade-pill__interval" id="interval-again">1p</span>
+                            <kbd class="grade-pill__key">1</kbd>
+                        </button>
+                        <button class="grade-pill grade-pill--hard" data-grade="1" aria-label="Khó (10 phút) - Phím 2" title="Khó (10p) - Phím 2">
+                            <span class="grade-pill__label">Khó</span>
+                            <span class="grade-pill__interval" id="interval-hard">10p</span>
+                            <kbd class="grade-pill__key">2</kbd>
+                        </button>
+                        <button class="grade-pill grade-pill--good" data-grade="3" aria-label="Tốt (1 ngày) - Phím 3" title="Tốt (1ng) - Phím 3">
+                            <span class="grade-pill__label">Tốt</span>
+                            <span class="grade-pill__interval" id="interval-good">1ng</span>
+                            <kbd class="grade-pill__key">3</kbd>
+                        </button>
+                        <button class="grade-pill grade-pill--easy" data-grade="5" aria-label="Dễ (4 ngày) - Phím 4" title="Dễ (4ng) - Phím 4">
+                            <span class="grade-pill__label">Dễ</span>
+                            <span class="grade-pill__interval" id="interval-easy">4ng</span>
+                            <kbd class="grade-pill__key">4</kbd>
+                        </button>
+                    </div>
+
+                    <div class="review-shortcuts" aria-hidden="true">
+                        <kbd>Space</kbd> lật &nbsp; <kbd>←/→</kbd> trước/sau &nbsp; <kbd>1-4</kbd> chấm điểm &nbsp; <kbd>Esc</kbd> thoát
+                    </div>
                 </div>
             </section>
 

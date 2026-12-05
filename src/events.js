@@ -187,6 +187,9 @@ function bindReviewEvents() {
     reviewHistoryIndex = -1;
     ui.renderReview();
   });
+
+  // Focus trap for review mode
+  setupFocusTrap();
 }
 
 function bindVocabularyEvents() {
@@ -665,19 +668,21 @@ function bindKeyboardShortcuts() {
 
     // Review mode shortcuts (only in flashcards view)
     if (state.getView() === 'flashcards') {
+      const isInReviewFocus = document.getElementById('view-flashcards')?.classList.contains('active');
+
       // Space to flip
       if (e.key === ' ' && !isInput) {
         e.preventDefault();
         ui.flipReviewCard();
       }
-      // Arrow keys for next/prev (when not flipped)
-      const card = document.getElementById('review-flashcard');
-      const isFlipped = card?.classList.contains('flipped');
-      if (!isFlipped) {
+
+      // Arrow keys for next/prev
+      if (!isInput) {
         if (e.key === 'ArrowLeft') { e.preventDefault(); goToPrevCard(); }
         if (e.key === 'ArrowRight') { e.preventDefault(); goToNextCard(); }
       }
-      // Grade keys 1-4
+
+      // Grade keys 1-4 (when not in input)
       if (['1', '2', '3', '4'].includes(e.key) && !isInput) {
         const gradeMap = { '1': 0, '2': 1, '3': 3, '4': 5 };
         const grade = gradeMap[e.key];
@@ -690,11 +695,71 @@ function bindKeyboardShortcuts() {
           ui.updateSidebarStats();
         }
       }
+
+      // Escape to exit focus / close modals
+      if (e.key === 'Escape') {
+        if (isInReviewFocus) {
+          e.preventDefault();
+          showViewWrapper('documents'); // or previous view
+        }
+        ui.closeDictModal();
+        ui.closeFolderModal();
+        ui.closeMoveModal();
+        ui.closeMoveFolderModal();
+      }
     }
 
-    // Escape to close modals
+    // Global Escape to close modals
     if (e.key === 'Escape') {
       ui.closeDictModal();
+      ui.closeFolderModal();
+      ui.closeMoveModal();
+      ui.closeMoveFolderModal();
+    }
+  });
+}
+
+// Focus trap for review mode - keeps Tab within review elements
+function setupFocusTrap() {
+  const reviewFocus = document.getElementById('review-focus');
+  if (!reviewFocus) return;
+
+  const focusableSelector = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  let focusableElements = [];
+  let firstFocusable = null;
+  let lastFocusable = null;
+
+  function updateFocusableElements() {
+    focusableElements = Array.from(reviewFocus.querySelectorAll(focusableSelector))
+      .filter(el => el.offsetParent !== null); // visible only
+    firstFocusable = focusableElements[0];
+    lastFocusable = focusableElements[focusableElements.length - 1];
+  }
+
+  // Update on render
+  updateFocusableElements();
+
+  // Trap Tab key
+  reviewFocus.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+
+    updateFocusableElements();
+
+    if (focusableElements.length === 0) return;
+
+    if (e.shiftKey) {
+      // Shift+Tab - go backwards
+      if (document.activeElement === firstFocusable) {
+        e.preventDefault();
+        lastFocusable?.focus();
+      }
+    } else {
+      // Tab - go forwards
+      if (document.activeElement === lastFocusable) {
+        e.preventDefault();
+        firstFocusable?.focus();
+      }
     }
   });
 }

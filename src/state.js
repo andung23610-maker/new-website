@@ -331,6 +331,17 @@ function setCurrentReviewCard(card) {
   }
 }
 
+function getCardState(cardId) {
+  const card = vocabulary.find(c => c.id === cardId);
+  if (!card) return null;
+  return {
+    easeFactor: card.easeFactor || 2.5,
+    interval: card.interval || 0,
+    repetitions: card.repetitions || 0,
+    dueDate: card.dueDate
+  };
+}
+
 function getReviewProgress() {
   return {
     current: reviewIndex + 1,
@@ -924,6 +935,7 @@ export const state = {
   setCurrentReviewCard,
   getReviewProgress,
   answerCard,
+  getCardState,
   // Editor
   setEditorContent,
   getEditorContent,
