@@ -43,6 +43,8 @@ export async function init() {
   bindSettingsEvents();
   console.log('[events] binding vocabulary events');
   bindVocabularyEvents();
+  console.log('[events] binding folder events');
+  bindFolderEvents();
   console.log('[events] binding dict modal events');
   bindDictModalEvents();
   console.log('[events] binding keyboard shortcuts');
@@ -285,7 +287,7 @@ function sortVocabulary(key) {
     }
   });
 
-  const vocab = state.vocabulary;
+  const vocab = state.getCardsInFolderTree(currentFolderId);
   vocab.sort((a, b) => {
     let aVal = a[actualKey];
     let bVal = b[actualKey];
@@ -307,7 +309,7 @@ function sortVocabulary(key) {
 }
 
 function renderFilteredVocabulary(query) {
-  const vocab = state.vocabulary;
+  let vocab = state.getCardsInFolderTree(currentFolderId);
   let filtered = vocab;
 
   if (query) {
@@ -366,7 +368,7 @@ function startEditVocab(row, index) {
 }
 
 function saveEditVocab(row, index) {
-  const vocab = state.vocabulary;
+  const vocab = state.getCardsInFolderTree(currentFolderId);
   const card = vocab[index];
   if (!card) return;
 
@@ -383,7 +385,7 @@ function saveEditVocab(row, index) {
 
   ui.showToast('Đã cập nhật từ vựng', 'success');
   cancelEditVocab(row, index);
-  ui.renderVocabularyList();
+  ui.updateVocabTableForFolder(currentFolderId);
   ui.updateSidebarStats();
   state.buildReviewQueue();
 }
@@ -403,11 +405,11 @@ function cancelEditVocab(row, index) {
   row.querySelector('.vocab-speak').hidden = false;
 
   // Re-render to restore original values
-  ui.renderVocabularyList();
+  ui.updateVocabTableForFolder(currentFolderId);
 }
 
 function deleteVocab(index) {
-  const vocab = state.vocabulary;
+  const vocab = state.getCardsInFolderTree(currentFolderId);
   const card = vocab[index];
   if (!card) return;
 
@@ -415,9 +417,76 @@ function deleteVocab(index) {
 
   state.deleteCard(card.id);
   ui.showToast('Đã xóa từ vựng', 'success');
-  ui.renderVocabularyList();
+  ui.updateVocabTableForFolder(currentFolderId);
   ui.updateSidebarStats();
   state.buildReviewQueue();
+}
+
+// ----- Folder Events -----
+let folderTreeExpanded = new Set();
+let currentFolderId = 'root';
+
+function bindFolderEvents() {
+  // Add folder button
+  const addFolderBtn = document.getElementById('vocab-add-folder-btn');
+  if (addFolderBtn) {
+    addFolderBtn.addEventListener('click', () => {
+      const tree = state.getFolderTree();
+      ui.openFolderModal(null, tree);
+    });
+  }
+
+  // Folder modal handlers
+  ui.bindFolderModal({
+    onFolderSave: (name, parentId) => {
+      state.addFolder(name, parentId);
+      const tree = state.getFolderTree();
+      ui.renderFolderTree(tree, onFolderSelect, onFolderToggle);
+      ui.showToast(`Đã tạo thư mục "${name}"`, 'success');
+    }
+  });
+
+  // Initial folder tree render
+  const tree = state.getFolderTree();
+  ui.renderFolderTree(tree, onFolderSelect, onFolderToggle);
+  ui.setCurrentFolderTitle('root');
+}
+
+function onFolderSelect(folderId) {
+  currentFolderId = folderId;
+  ui.setCurrentFolderTitle(folderId);
+  ui.updateVocabTableForFolder(folderId);
+
+  // Update active state in tree
+  document.querySelectorAll('.vocab-folder-node').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.folderId === folderId);
+  });
+
+  // Close sidebar on mobile
+  const sidebar = document.getElementById('vocab-sidebar');
+  if (sidebar && window.innerWidth <= 900) {
+    sidebar.classList.remove('open');
+  }
+}
+
+function onFolderToggle(folderId) {
+  if (folderTreeExpanded.has(folderId)) {
+    folderTreeExpanded.delete(folderId);
+  } else {
+    folderTreeExpanded.add(folderId);
+  }
+
+  const tree = state.getFolderTree();
+  // Mark expanded in tree
+  function markExpanded(folders) {
+    folders.forEach(f => {
+      f.expanded = folderTreeExpanded.has(f.id);
+      if (f.children) markExpanded(f.children);
+    });
+  }
+  markExpanded(tree);
+
+  ui.renderFolderTree(tree, onFolderSelect, onFolderToggle);
 }
 
 function bindStatsEvents() {

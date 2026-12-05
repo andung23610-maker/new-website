@@ -226,15 +226,29 @@
 
             <!-- View: Vocabulary List -->
             <section class="view hidden" id="view-vocabulary" role="tabpanel" aria-labelledby="vocabulary-tab">
-                <div class="vocab-header">
-                    <h2 class="vocab-title">Danh sách từ vựng</h2>
-                    <div class="vocab-search">
-                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                        <input type="search" id="vocab-search" class="input" placeholder="Tìm từ vựng... (Ctrl+K)" aria-label="Tìm từ vựng">
-                    </div>
-                </div>
-                <div class="vocab-table-wrapper">
-                    <table class="vocab-table" id="vocab-table" role="grid" aria-label="Danh sách từ vựng">
+                <div class="vocab-container">
+                    <!-- Folder Sidebar -->
+                    <aside class="vocab-sidebar" id="vocab-sidebar" role="complementary" aria-label="Thư mục từ vựng">
+                        <div class="vocab-sidebar__header">
+                            <h3 class="vocab-sidebar__title">Thư mục</h3>
+                            <button class="btn btn--ghost btn--sm btn--icon" id="vocab-add-folder-btn" aria-label="Tạo thư mục mới" title="Tạo thư mục mới (Ctrl+Shift+N)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                            </button>
+                        </div>
+                        <ul class="vocab-folder-tree" id="vocab-folder-tree" role="tree" aria-label="Cây thư mục"></ul>
+                    </aside>
+
+                    <!-- Main Content -->
+                    <div class="vocab-main">
+                        <div class="vocab-header">
+                            <h2 class="vocab-title" id="vocab-current-folder-title">Danh sách từ vựng</h2>
+                            <div class="vocab-search">
+                                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <input type="search" id="vocab-search" class="input" placeholder="Tìm từ vựng... (Ctrl+K)" aria-label="Tìm từ vựng">
+                            </div>
+                        </div>
+                        <div class="vocab-table-wrapper">
+                            <table class="vocab-table" id="vocab-table" role="grid" aria-label="Danh sách từ vựng">
                         <thead>
                             <tr>
                                 <th scope="col" data-sort="word"><button class="sort-btn" aria-label="Sắp xếp theo từ">Từ <svg class="sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></button></th>
@@ -255,6 +269,8 @@
                     <h3 class="empty-state__title">Chưa có từ vựng nào</h3>
                     <p class="empty-state__desc">Thêm từ vựng mới trong tab <kbd>Tài liệu</kbd> hoặc nhập dữ liệu từ file.</p>
                 </div>
+            </div>
+        </div>
             </section>
 
             <!-- View: Settings -->
@@ -399,6 +415,33 @@
                     <div class="dict-search-loading hidden" aria-hidden="true">🔍 Đang tìm...</div>
                 </div>
                 <div class="dict-results" id="dict-results" role="listbox" aria-label="Kết quả tra từ"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Folder Modal -->
+    <div class="folder-modal hidden" id="folder-modal" role="dialog" aria-modal="true" aria-labelledby="folder-modal-title">
+        <div class="folder-modal__backdrop"></div>
+        <div class="folder-modal__content">
+            <header class="folder-modal__header">
+                <h2 id="folder-modal-title">Tạo thư mục mới</h2>
+                <button class="folder-modal__close" aria-label="Đóng">&times;</button>
+            </header>
+            <div class="folder-modal__body">
+                <form id="folder-form">
+                    <div class="form-group">
+                        <label for="folder-name-input">Tên thư mục</label>
+                        <input type="text" id="folder-name-input" class="input" placeholder="Nhập tên thư mục..." required autocomplete="off" aria-label="Tên thư mục">
+                    </div>
+                    <div class="form-group">
+                        <label for="folder-parent-select">Thư mục cha</label>
+                        <select id="folder-parent-select" class="input" aria-label="Thư mục cha"></select>
+                    </div>
+                    <div class="folder-modal__actions">
+                        <button type="button" class="btn btn--ghost" id="folder-cancel-btn">Hủy</button>
+                        <button type="submit" class="btn btn--primary" id="folder-save-btn">Tạo</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

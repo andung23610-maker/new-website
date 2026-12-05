@@ -63,6 +63,10 @@ export function initUIElements() {
     vocabTableBody: document.getElementById('vocab-table-body'),
     vocabEmptyState: document.getElementById('vocab-empty-state'),
     vocabTable: document.getElementById('vocab-table'),
+    vocabSidebar: document.getElementById('vocab-sidebar'),
+    vocabFolderTree: document.getElementById('vocab-folder-tree'),
+    vocabCurrentFolderTitle: document.getElementById('vocab-current-folder-title'),
+    vocabAddFolderBtn: document.getElementById('vocab-add-folder-btn'),
 
     // View: Settings
     viewSettings: document.getElementById('view-settings'),
@@ -89,7 +93,16 @@ export function initUIElements() {
     dictModalClose: document.querySelector('.dict-modal__close'),
     dictSearchInput: document.getElementById('dict-search-input'),
     dictResults: document.getElementById('dict-results'),
-    dictSearchLoading: document.querySelector('.dict-search-loading')
+    dictSearchLoading: document.querySelector('.dict-search-loading'),
+
+    // Folder Modal
+    folderModal: document.getElementById('folder-modal'),
+    folderModalClose: document.querySelector('.folder-modal__close'),
+    folderForm: document.getElementById('folder-form'),
+    folderNameInput: document.getElementById('folder-name-input'),
+    folderParentSelect: document.getElementById('folder-parent-select'),
+    folderCancelBtn: document.getElementById('folder-cancel-btn'),
+    folderSaveBtn: document.getElementById('folder-save-btn')
   };
 }
 
@@ -576,6 +589,154 @@ function formatInterval(minutes) {
   if (hours < 24) return `${hours}g`;
   const days = Math.floor(hours / 24);
   return `${days}ng`;
+}
+
+// ----- Vocabulary Folder Tree -----
+let currentFolderId = 'root';
+
+export function renderFolderTree(folders, onSelect, onToggle) {
+  if (!elements.vocabFolderTree) return;
+
+  function buildTree(folderList) {
+    return folderList.map(folder => {
+      const hasChildren = folder.children && folder.children.length > 0;
+      const cardCount = folder.id === 'root'
+        ? state.vocabulary.length
+        : state.getCardsInFolderTree ? state.getCardsInFolderTree(folder.id).length : 0;
+
+      let html = `
+        <li class="vocab-folder-item" data-folder-id="${folder.id}">
+          <button class="vocab-folder-node ${folder.id === currentFolderId ? 'active' : ''}"
+                  data-folder-id="${folder.id}"
+                  aria-label="${escapeHtml(folder.name)}"
+                  role="treeitem"
+                  aria-expanded="${hasChildren ? 'true' : 'false'}">
+            ${hasChildren ? `<button class="folder-toggle ${folder.expanded ? 'expanded' : ''}" data-folder-id="${folder.id}" aria-label="Mở/đóng thư mục">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>` : '<span class="folder-toggle" style="visibility:hidden" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></span>'}
+            <svg class="folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+            <span class="folder-name">${escapeHtml(folder.name)}</span>
+            <span class="folder-count" style="margin-left:auto; font-size:var(--text-xs); color:var(--fg-tertiary);">${cardCount}</span>
+          </button>
+          ${hasChildren ? `<ul class="vocab-folder-children ${folder.expanded ? 'expanded' : ''}" role="group">${buildTree(folder.children)}</ul>` : ''}
+        </li>
+      `;
+      return html;
+    }).join('');
+  }
+
+  elements.vocabFolderTree.innerHTML = buildTree(folders);
+
+  // Bind click events
+  elements.vocabFolderTree.querySelectorAll('.vocab-folder-node').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      if (e.target.closest('.folder-toggle')) return;
+      const folderId = btn.dataset.folderId;
+      currentFolderId = folderId;
+      onSelect(folderId);
+      renderFolderTree(folders, onSelect, onToggle); // Re-render to update active state
+    });
+  });
+
+  // Bind toggle events
+  elements.vocabFolderTree.querySelectorAll('.folder-toggle').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const folderId = btn.dataset.folderId;
+      onToggle(folderId);
+    });
+  });
+}
+
+export function setCurrentFolderTitle(folderId) {
+  if (!elements.vocabCurrentFolderTitle) return;
+  const folder = state.getFolder(folderId);
+  if (folder) {
+    elements.vocabCurrentFolderTitle.textContent = folder.name;
+  } else if (folderId === 'root') {
+    elements.vocabCurrentFolderTitle.textContent = 'Tất cả từ vựng';
+  }
+}
+
+export function openFolderModal(folder = null, folders = []) {
+  if (!elements.folderModal) return;
+
+  // Populate parent select
+  if (elements.folderParentSelect) {
+    function buildOptions(folderList, level = 0) {
+      return folderList.map(f => {
+        const prefix = '  '.repeat(level);
+        let html = `<option value="${f.id}" ${folder && folder.parentId === f.id ? 'selected' : ''}>${prefix}${escapeHtml(f.name)}</option>`;
+        if (f.children && f.children.length > 0) {
+          html += buildOptions(f.children, level + 1);
+        }
+        return html;
+      }).join('');
+    }
+    const root = state.getRootFolder();
+    elements.folderParentSelect.innerHTML = buildOptions(root ? [root] : []);
+  }
+
+  // Fill form if editing
+  if (folder) {
+    if (elements.folderNameInput) elements.folderNameInput.value = folder.name;
+    document.getElementById('folder-modal-title').textContent = 'Sửa thư mục';
+    if (elements.folderSaveBtn) elements.folderSaveBtn.textContent = 'Lưu';
+  } else {
+    if (elements.folderNameInput) elements.folderNameInput.value = '';
+    document.getElementById('folder-modal-title').textContent = 'Tạo thư mục mới';
+    if (elements.folderSaveBtn) elements.folderSaveBtn.textContent = 'Tạo';
+  }
+
+  elements.folderModal.classList.remove('hidden');
+  setTimeout(() => elements.folderNameInput?.focus(), 100);
+}
+
+export function closeFolderModal() {
+  if (elements.folderModal) {
+    elements.folderModal.classList.add('hidden');
+    if (elements.folderForm) elements.folderForm.reset();
+  }
+}
+
+export function bindFolderModal(handlers) {
+  if (elements.folderModalClose) {
+    elements.folderModalClose.addEventListener('click', closeFolderModal);
+  }
+  if (elements.folderModal) {
+    elements.folderModal.addEventListener('click', e => {
+      if (e.target === elements.folderModal) closeFolderModal();
+    });
+  }
+  if (elements.folderCancelBtn) {
+    elements.folderCancelBtn.addEventListener('click', closeFolderModal);
+  }
+  if (elements.folderForm) {
+    elements.folderForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = elements.folderNameInput?.value?.trim();
+      const parentId = elements.folderParentSelect?.value || 'root';
+      if (name) {
+        handlers.onFolderSave(name, parentId);
+        closeFolderModal();
+      }
+    });
+  }
+  if (elements.folderNameInput) {
+    elements.folderNameInput.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeFolderModal();
+    });
+  }
+}
+
+export function updateVocabTableForFolder(folderId) {
+  let cards;
+  if (folderId === 'root') {
+    cards = state.getAllCards();
+  } else {
+    cards = state.getCardsInFolderTree(folderId);
+  }
+  renderVocabularyList(cards);
 }
 
 // ----- Settings -----

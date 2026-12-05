@@ -1351,6 +1351,297 @@ body {
 }
 
 /* =========================================
+   VIEW: VOCABULARY FOLDER SIDEBAR
+   ========================================= */
+.vocab-container {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: var(--space-4);
+  height: calc(100vh - 160px);
+  min-height: 500px;
+}
+
+.vocab-sidebar {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.vocab-sidebar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-light);
+  background: var(--bg-primary);
+}
+
+.vocab-sidebar__title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--fg-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0;
+}
+
+.vocab-folder-tree {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-2);
+  margin: 0;
+  list-style: none;
+}
+
+.vocab-folder-item {
+  margin: var(--space-1) 0;
+}
+
+.vocab-folder-item > .vocab-folder-node {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  color: var(--fg-secondary);
+  font-size: var(--text-sm);
+  transition: background var(--duration-fast), color var(--duration-fast);
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+
+.vocab-folder-item > .vocab-folder-node:hover {
+  background: var(--bg-hover);
+  color: var(--fg-primary);
+}
+
+.vocab-folder-item > .vocab-folder-node.active {
+  background: var(--brand-100);
+  color: var(--brand-700);
+  font-weight: var(--weight-medium);
+}
+[data-theme="dark"] .vocab-folder-item > .vocab-folder-node.active {
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--brand-300);
+}
+
+.vocab-folder-node .folder-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: inherit;
+}
+
+.vocab-folder-node .folder-toggle {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--fg-muted);
+  border-radius: var(--radius-sm);
+  margin-right: -4px;
+}
+.vocab-folder-node .folder-toggle:hover {
+  background: var(--bg-hover);
+  color: var(--fg-primary);
+}
+
+.vocab-folder-node .folder-toggle svg {
+  width: 14px;
+  height: 14px;
+  transition: transform var(--duration-fast);
+}
+
+.vocab-folder-node .folder-toggle.expanded svg {
+  transform: rotate(90deg);
+}
+
+.vocab-folder-children {
+  margin-left: var(--space-4);
+  border-left: 1px solid var(--border-light);
+  padding-left: var(--space-2);
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height var(--duration-normal), padding var(--duration-normal);
+}
+
+.vocab-folder-children.expanded {
+  max-height: 500px;
+  padding-top: var(--space-2);
+}
+
+.vocab-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.vocab-header {
+  flex-shrink: 0;
+}
+
+.vocab-table-wrapper {
+  flex: 1;
+  overflow: auto;
+}
+
+/* Folder Modal */
+.folder-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+.folder-modal.hidden { display: none; }
+
+.folder-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+.folder-modal__content {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: modalIn var(--duration-normal) var(--ease-out);
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.95) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.folder-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border-light);
+  background: var(--bg-primary);
+}
+.folder-modal__header h2 {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--fg-primary);
+  margin: 0;
+}
+.folder-modal__close {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  font-size: var(--text-2xl);
+  color: var(--fg-tertiary);
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  line-height: 1;
+}
+.folder-modal__close:hover {
+  background: var(--bg-hover);
+  color: var(--fg-primary);
+}
+
+.folder-modal__body {
+  padding: var(--space-5);
+}
+
+.folder-modal__body .form-group {
+  margin-bottom: var(--space-4);
+}
+
+.folder-modal__body .form-group label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--fg-secondary);
+  margin-bottom: var(--space-2);
+}
+
+.folder-modal__body .input {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font-family: inherit;
+  font-size: var(--text-base);
+  color: var(--fg-primary);
+  background: var(--bg-primary);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
+}
+.folder-modal__body .input:focus {
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 3px var(--brand-100);
+}
+[data-theme="dark"] .folder-modal__body .input:focus {
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.folder-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-light);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .vocab-container {
+    grid-template-columns: 1fr;
+  }
+  .vocab-sidebar {
+    position: fixed;
+    left: 0;
+    top: var(--header-height, 64px);
+    bottom: 0;
+    width: 280px;
+    max-width: 85vw;
+    z-index: 200;
+    transform: translateX(-100%);
+    transition: transform var(--duration-normal) var(--ease-out);
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    box-shadow: var(--shadow-lg);
+    border-left: none;
+  }
+  .vocab-sidebar.open {
+    transform: translateX(0);
+  }
+  .vocab-sidebar__header::after {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 24px;
+  }
+  .vocab-main { min-width: 0; }
+}
+
+/* =========================================
    VIEW: SETTINGS
    ========================================= */
 .settings-container {

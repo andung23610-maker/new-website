@@ -4,8 +4,10 @@
 const STORAGE_KEY = 'flashcardV2_vocab';
 const SETTINGS_KEY = 'flashcardV2_settings';
 const STATS_KEY = 'flashcardV2_stats';
+const FOLDERS_KEY = 'flashcardV2_folders';
 
 let vocabulary = [];
+let folders = [];
 let settings = {
   theme: 'system',
   sidebarCollapsed: false,
@@ -37,6 +39,10 @@ function load() {
     const vocabData = localStorage.getItem(STORAGE_KEY);
     if (vocabData) vocabulary = JSON.parse(vocabData);
 
+    const foldersData = localStorage.getItem(FOLDERS_KEY);
+    if (foldersData) folders = JSON.parse(foldersData);
+    else initializeDefaultFolders();
+
     const settingsData = localStorage.getItem(SETTINGS_KEY);
     if (settingsData) settings = { ...settings, ...JSON.parse(settingsData) };
 
@@ -48,17 +54,28 @@ function load() {
   } catch (e) {
     console.error('Failed to load state:', e);
     vocabulary = [];
+    folders = [];
+    initializeDefaultFolders();
   }
 }
 
 function save() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(vocabulary));
+    localStorage.setItem(FOLDERS_KEY, JSON.stringify(folders));
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
     localStorage.setItem(STATS_KEY, JSON.stringify(stats));
   } catch (e) {
     console.error('Failed to save state:', e);
   }
+}
+
+function initializeDefaultFolders() {
+  folders = [
+    { id: 'root', name: 'Tất cả', parentId: null, order: 0, isRoot: true },
+    { id: 'uncategorized', name: 'Chưa phân loại', parentId: 'root', order: 1, isRoot: false }
+  ];
+  save();
 }
 
 function migrateVocabulary() {
@@ -81,12 +98,13 @@ function migrateVocabulary() {
 }
 
 // ----- Vocabulary CRUD -----
-function addCard(front, back, tags = []) {
+function addCard(front, back, tags = [], folderId = 'uncategorized') {
   const card = {
     id: crypto.randomUUID(),
     front: front.trim(),
     back: back.trim(),
     tags: tags.filter(t => t.trim()),
+    folderId: folderId,
     easeFactor: 2.5,
     interval: 0,
     repetitions: 0,
@@ -126,6 +144,105 @@ function getCard(id) {
 
 function getAllCards() {
   return [...vocabulary];
+}
+
+// ----- Folders CRUD -----
+function getFolders() {
+  return [...folders].sort((a, b) => a.order - b.order);
+}
+
+function getFolder(id) {
+  return folders.find(f => f.id === id);
+}
+
+function getRootFolder() {
+  return folders.find(f => f.isRoot);
+}
+
+function getUncategorizedFolder() {
+  return folders.find(f => f.id === 'uncategorized');
+}
+
+function addFolder(name, parentId = 'root') {
+  const parent = getFolder(parentId) || getRootFolder();
+  const folder = {
+    id: crypto.randomUUID(),
+    name: name.trim(),
+    parentId: parent.id,
+    order: Date.now(),
+    isRoot: false
+  };
+  folders.push(folder);
+  save();
+  return folder;
+}
+
+function updateFolder(id, updates) {
+  const idx = folders.findIndex(f => f.id === id);
+  if (idx >= 0 && !folders[idx].isRoot) {
+    folders[idx] = { ...folders[idx], ...updates };
+    save();
+    return folders[idx];
+  }
+  return null;
+}
+
+function deleteFolder(id) {
+  const idx = folders.findIndex(f => f.id === id);
+  if (idx >= 0 && !folders[idx].isRoot && folders[idx].id !== 'uncategorized') {
+    // Move cards to uncategorized
+    const folderId = folders[idx].id;
+    vocabulary.forEach(card => {
+      if (card.folderId === folderId) {
+        card.folderId = 'uncategorized';
+      }
+    });
+    // Delete subfolders recursively
+    const subfolders = folders.filter(f => f.parentId === folderId);
+    subfolders.forEach(sf => deleteFolder(sf.id));
+    folders.splice(idx, 1);
+    save();
+    return true;
+  }
+  return false;
+}
+
+function getFolderTree() {
+  const root = getRootFolder();
+  if (!root) return [];
+
+  function buildTree(parentId) {
+    return folders
+      .filter(f => f.parentId === parentId)
+      .sort((a, b) => a.order - b.order)
+      .map(f => ({ ...f, children: buildTree(f.id) }));
+  }
+
+  return buildTree(root.id);
+}
+
+function getCardsByFolder(folderId) {
+  if (folderId === 'root' || folderId === 'all') {
+    return [...vocabulary];
+  }
+  return vocabulary.filter(c => c.folderId === folderId);
+}
+
+function getSubfolderIds(folderId) {
+  const ids = [folderId];
+  function collectChildren(parentId) {
+    folders.filter(f => f.parentId === parentId).forEach(f => {
+      ids.push(f.id);
+      collectChildren(f.id);
+    });
+  }
+  collectChildren(folderId);
+  return ids;
+}
+
+function getCardsInFolderTree(folderId) {
+  const ids = getSubfolderIds(folderId);
+  return vocabulary.filter(c => ids.includes(c.folderId));
 }
 
 // ----- SM-2 Scheduling -----
@@ -754,6 +871,17 @@ export const state = {
   getAllCards,
   getDueCards,
   getNewCards,
+  // Folders
+  getFolders,
+  getFolder,
+  getRootFolder,
+  getUncategorizedFolder,
+  addFolder,
+  updateFolder,
+  deleteFolder,
+  getFolderTree,
+  getCardsByFolder,
+  getCardsInFolderTree,
   // Review
   buildReviewQueue,
   getReviewQueue: () => reviewQueue,
