@@ -88,6 +88,11 @@ function bindSidebarEvents() {
   // Sidebar overlay
   const overlay = document.getElementById('sidebar-overlay');
   overlay?.addEventListener('click', () => ui.toggleSidebar());
+
+  // Sidebar collapse button
+  ui.bindSidebarCollapse((collapsed) => {
+    state.updateSettings({ sidebarCollapsed: collapsed });
+  });
 }
 
 function bindHeaderEvents() {
@@ -105,6 +110,12 @@ function bindHeaderEvents() {
     // Could filter cards in preview or navigate to search results
     console.log('Search:', query);
   });
+
+  // Search toggle
+  ui.bindSearchToggle();
+
+  // Header scroll hide
+  ui.initHeaderScrollHide();
 }
 
 function bindEditorEvents() {

@@ -13,6 +13,7 @@ export function initUIElements() {
     // Sidebar
     sidebar: document.getElementById('sidebar'),
     sidebarOverlay: document.getElementById('sidebar-overlay'),
+    sidebarCollapseBtn: document.getElementById('sidebar-collapse-btn'),
     menuToggle: document.getElementById('menu-toggle'),
     navItems: document.querySelectorAll('.nav-item'),
     themeToggle: document.getElementById('theme-toggle'),
@@ -20,8 +21,11 @@ export function initUIElements() {
     statLearned: document.getElementById('stat-learned'),
 
     // Header
+    header: document.getElementById('app-header'),
     viewTitle: document.getElementById('view-title'),
     globalSearch: document.getElementById('global-search'),
+    searchBox: document.getElementById('search-box'),
+    searchToggle: document.getElementById('search-toggle'),
     newDocBtn: document.getElementById('new-doc-btn'),
 
     // View: Documents
@@ -184,11 +188,6 @@ export function toggleSidebar() {
   const isOpen = sidebar.classList.toggle('open');
   overlay.classList.toggle('visible', isOpen);
   menuToggle?.setAttribute('aria-expanded', String(isOpen));
-}
-
-export function setSidebarCollapsed(collapsed) {
-  const shell = document.querySelector('.app-shell');
-  if (shell) shell.classList.toggle('sidebar-collapsed', collapsed);
 }
 
 export function updateSidebarStats() {
@@ -1283,6 +1282,74 @@ export function bindGlobalSearch(handler) {
 export function bindNewDoc(handler) {
   if (elements.newDocBtn) {
     elements.newDocBtn.addEventListener('click', handler);
+  }
+}
+
+// ----- Sidebar Collapse -----
+export function bindSidebarCollapse(handler) {
+  if (elements.sidebarCollapseBtn) {
+    elements.sidebarCollapseBtn.addEventListener('click', () => {
+      const shell = document.querySelector('.app-shell');
+      const collapsed = shell?.classList.toggle('sidebar-collapsed');
+      elements.sidebarCollapseBtn?.setAttribute('aria-expanded', String(collapsed));
+      if (handler) handler(collapsed);
+    });
+  }
+}
+
+export function setSidebarCollapsed(collapsed) {
+  const shell = document.querySelector('.app-shell');
+  if (shell) shell.classList.toggle('sidebar-collapsed', collapsed);
+  if (elements.sidebarCollapseBtn) {
+    elements.sidebarCollapseBtn.setAttribute('aria-expanded', String(collapsed));
+  }
+}
+
+// ----- Search Toggle -----
+export function bindSearchToggle(handler) {
+  if (elements.searchToggle) {
+    elements.searchToggle.addEventListener('click', () => {
+      const expanded = elements.searchBox?.classList.toggle('search-box--collapsed') === false;
+      elements.searchToggle?.setAttribute('aria-expanded', String(expanded));
+      if (expanded) {
+        elements.globalSearch?.focus();
+      }
+      if (handler) handler(expanded);
+    });
+  }
+}
+
+// ----- Header Scroll Hide -----
+let lastScrollY = 0;
+let scrollHideEnabled = true;
+
+export function initHeaderScrollHide() {
+  if (!elements.header) return;
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+}
+
+function onScroll() {
+  if (!scrollHideEnabled) return;
+
+  const currentScrollY = window.scrollY;
+  const header = elements.header;
+  if (!header) return;
+
+  if (currentScrollY > lastScrollY && currentScrollY > 60) {
+    // Scrolling down - hide header
+    header.classList.add('header--hidden');
+  } else if (currentScrollY < lastScrollY) {
+    // Scrolling up - show header
+    header.classList.remove('header--hidden');
+  }
+  lastScrollY = currentScrollY;
+}
+
+export function setHeaderScrollHide(enabled) {
+  scrollHideEnabled = enabled;
+  if (!enabled && elements.header) {
+    elements.header.classList.remove('header--hidden');
   }
 }
 

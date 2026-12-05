@@ -16,11 +16,31 @@
         <!-- Sidebar Navigation -->
         <aside class="sidebar" id="sidebar" role="navigation" aria-label="Điều hướng chính">
             <div class="sidebar__brand">
-                <svg class="sidebar__logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-                </svg>
-                <span class="sidebar__title">My Flashcard</span>
+                <button class="sidebar__collapse-btn" id="sidebar-collapse-btn" aria-label="Thu gọn thanh bên" aria-expanded="false" title="Thu gọn (Ctrl+B)">
+                    <svg class="collapse-icon collapse-icon--expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                    <svg class="collapse-icon collapse-icon--collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+                <div class="sidebar__brand-content">
+                    <svg class="sidebar__logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                    </svg>
+                    <span class="sidebar__title">My Flashcard</span>
+                </div>
+                <div class="sidebar__mascot" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="24" cy="34" r="14" fill="var(--brand-100)"/>
+                        <circle cx="19" cy="31" r="2.5" fill="var(--brand-700)"/>
+                        <circle cx="29" cy="31" r="2.5" fill="var(--brand-700)"/>
+                        <path d="M19 38 Q24 41 29 38" stroke="var(--brand-700)" stroke-width="2" fill="none" stroke-linecap="round"/>
+                        <circle cx="24" cy="16" r="10" fill="var(--brand-100)"/>
+                        <circle cx="21" cy="14" r="1.5" fill="var(--brand-700)"/>
+                        <circle cx="27" cy="14" r="1.5" fill="var(--brand-700)"/>
+                        <path d="M20 18 Q24 20 28 18" stroke="var(--brand-700)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="24" cy="6" rx="8" ry="5" fill="var(--brand-200)"/>
+                        <ellipse cx="24" cy="4" rx="6" ry="3" fill="var(--brand-300)"/>
+                    </svg>
+                </div>
             </div>
             <nav class="sidebar__nav" role="tablist" aria-label="Chế độ xem">
                 <button class="nav-item active" role="tab" aria-selected="true" aria-controls="view-documents" data-view="documents">
@@ -62,7 +82,7 @@
         <!-- Main Content -->
         <main class="main-content" role="main">
             <!-- Header -->
-            <header class="header" role="banner">
+            <header class="header" id="app-header" role="banner">
                 <div class="header__left">
                     <button class="menu-toggle" id="menu-toggle" aria-label="Mở menu" aria-expanded="false" aria-controls="sidebar">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -70,10 +90,13 @@
                     <h1 class="header__title" id="view-title">Tài liệu</h1>
                 </div>
                 <div class="header__right">
-                    <div class="search-box" role="search">
+                    <div class="search-box" id="search-box" role="search">
                         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                         <input type="search" id="global-search" class="search-input" placeholder="Tìm từ, tài liệu... (Ctrl+K)" aria-label="Tìm kiếm toàn cục">
                     </div>
+                    <button class="search-toggle" id="search-toggle" aria-label="Mở tìm kiếm" aria-expanded="false" aria-controls="search-box" title="Tìm kiếm (Ctrl+K)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </button>
                     <button class="btn btn--primary" id="new-doc-btn" aria-label="Tạo tài liệu mới (Ctrl+N)">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                         <span>Tạo mới</span>
