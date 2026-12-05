@@ -718,13 +718,13 @@ export function renderDictResults(results) {
   }
 
   elements.dictResults.innerHTML = results.map(r => `
-    <div class="dict-result" data-word="${escapeHtml(r.word)}" data-meaning="${escapeHtml(r.meaning)}">
+    <div class="dict-result" data-word="${escapeHtml(r.word)}" data-meaning-en="${escapeHtml(r.meaningEn || '')}" data-meaning-vi="${escapeHtml(r.meaningVi || '')}">
       <div class="dict-result__header">
         <span class="dict-result__word">${escapeHtml(r.word)}</span>
         ${r.partOfSpeech ? `<span class="dict-result__pos">${escapeHtml(r.partOfSpeech)}</span>` : ''}
-        ${r.source ? `<span class="dict-result__source">${escapeHtml(r.source)}</span>` : ''}
       </div>
-      <p class="dict-result__meaning">${escapeHtml(r.meaning)}</p>
+      ${r.meaningVi ? `<p class="dict-result__meaning dict-result__meaning--vi">${escapeHtml(r.meaningVi)}</p>` : ''}
+      ${r.meaningEn ? `<p class="dict-result__meaning dict-result__meaning--en">${escapeHtml(r.meaningEn)}</p>` : ''}
       ${r.example ? `<p class="dict-result__examples">"${escapeHtml(r.example)}"</p>` : ''}
     </div>
   `).join('');
@@ -734,7 +734,8 @@ export function renderDictResults(results) {
     el.addEventListener('click', () => {
       handlers.onDictSelect({
         word: el.dataset.word,
-        meaning: el.dataset.meaning
+        meaningEn: el.dataset.meaningEn,
+        meaningVi: el.dataset.meaningVi
       });
     });
   });

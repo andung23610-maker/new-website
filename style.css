@@ -1827,6 +1827,19 @@ body {
   margin: 0 0 var(--space-2);
 }
 
+.dict-result__meaning--vi {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-medium);
+  color: var(--fg-primary);
+  margin-bottom: var(--space-1);
+}
+
+.dict-result__meaning--en {
+  font-size: var(--text-base);
+  color: var(--fg-secondary);
+  margin-bottom: var(--space-2);
+}
+
 .dict-result__examples {
   font-size: var(--text-sm);
   color: var(--fg-tertiary);

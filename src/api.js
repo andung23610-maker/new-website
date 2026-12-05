@@ -71,7 +71,29 @@ const VN_DICT = {
     'chính sách': 'policy', 'nguyên tắc': 'principle', 'thủ tục': 'procedure', 'quy trình': 'process',
     'yêu cầu': 'require', 'nghiên cứu': 'research', 'phản hồi': 'respond', 'vai trò': 'role',
     'phần': 'section', 'ngành': 'sector', 'đáng kể': 'significant', 'tương tự': 'similar',
-    'nguồn': 'source', 'cụ thể': 'specific', 'cấu trúc': 'structure', 'lý thuyết': 'theory', 'biến số': 'variable'
+    'nguồn': 'source', 'cụ thể': 'specific', 'cấu trúc': 'structure', 'lý thuyết': 'theory', 'biến số': 'variable',
+    'khủng hoảng': 'crisis', 'cuộc khủng hoảng': 'crisis', 'nguy cơ': 'crisis', 'biến cố': 'crisis',
+    'quan trọng': 'important', 'cần thiết': 'necessary', 'có khả năng': 'possible', 'xác suất': 'probability',
+    'giải pháp': 'solution', 'vấn đề': 'problem', 'thách thức': 'challenge', 'cơ hội': 'opportunity',
+    'phát triển': 'develop', 'tăng trưởng': 'growth', 'giảm sút': 'decline', 'cải cách': 'reform',
+    'chiến lược': 'strategy', 'kế hoạch': 'plan', 'mục tiêu': 'goal', 'đích đến': 'target',
+    'thành công': 'success', 'thất bại': 'failure', 'rủi ro': 'risk', 'lợi ích': 'benefit',
+    'hiệu quả': 'effective', 'hiệu suất': 'efficiency', 'tối ưu': 'optimize', 'cải tiến': 'improve',
+    'đổi mới': 'innovate', 'sáng tạo': 'creative', 'tư duy': 'thinking', 'phân tích': 'analyze',
+    'tổng hợp': 'synthesize', 'đánh giá': 'evaluate', 'so sánh': 'compare', 'phân biệt': 'distinguish',
+    'giải thích': 'explain', 'mô tả': 'describe', 'tóm tắt': 'summarize', 'kết luận': 'conclude',
+    'dẫn đến': 'lead to', 'gây ra': 'cause', 'kết quả': 'result', 'nguyên nhân': 'cause',
+    'tác động': 'impact', 'ảnh hưởng': 'affect', 'thay đổi': 'change', 'biến đổi': 'transform',
+    'thích nghi': 'adapt', 'phát huy': 'promote', 'hạn chế': 'limit', 'kiểm soát': 'control',
+    'quản lý': 'manage', 'tổ chức': 'organize', 'hợp tác': 'cooperate', 'cạnh tranh': 'compete',
+    'hỗ trợ': 'support', 'khuyến khích': 'encourage', 'thúc đẩy': 'promote', 'kích thích': 'stimulate',
+    'đảm bảo': 'ensure', 'bảo vệ': 'protect', 'bảo toàn': 'preserve', 'duy trì': 'maintain',
+    'tiếp tục': 'continue', 'kéo dài': 'prolong', 'ngắn gọn': 'brief', 'chi tiết': 'detailed',
+    'rõ ràng': 'clear', 'mờ hồ': 'vague', 'chính xác': 'accurate', 'sai sót': 'error',
+    'đúng đắn': 'correct', 'phù hợp': 'appropriate', 'thích hợp': 'suitable', 'có liên quan': 'relevant',
+    'quan trọng': 'significant', 'trên hết': 'paramount', 'cốt lõi': 'core', 'căn bản': 'fundamental',
+    'cơ bản': 'basic', 'nâng cao': 'advanced', 'phức tạp': 'complex', 'đơn giản': 'simple',
+    'tương đối': 'relative', 'tuyệt đối': 'absolute', 'có thể': 'feasible', 'không thể': 'impossible'
 };
 
 // Reverse dict for EN -> VN
@@ -108,7 +130,8 @@ async function fetchWiktionary(word, lang = 'en') {
                         if (def.definition) {
                             suggestions.push({
                                 word: word,
-                                meaning: def.definition,
+                                meaningEn: def.definition,
+                                meaningVi: '',
                                 partOfSpeech: entry.partOfSpeech,
                                 example: def.examples?.[0] || '',
                                 source: 'Wiktionary'
@@ -139,7 +162,8 @@ async function fetchFreeDict(word) {
                             for (const def of meaning.definitions.slice(0, 2)) {
                                 suggestions.push({
                                     word: entry.word,
-                                    meaning: def.definition,
+                                    meaningEn: def.definition,
+                                    meaningVi: '',
                                     partOfSpeech: meaning.partOfSpeech,
                                     example: def.example || '',
                                     source: 'FreeDict'
@@ -166,7 +190,8 @@ function fetchLocalVN(query) {
         if (normVN.includes(lowerQuery) || normEN.includes(lowerQuery)) {
             results.push({
                 word: en,
-                meaning: vn,
+                meaningEn: en,
+                meaningVi: vn,
                 partOfSpeech: '',
                 example: '',
                 source: 'VN-Dict'
@@ -185,7 +210,8 @@ function fetchLocalEN(query) {
         for (const vn of EN_TO_VN[lowerQuery].slice(0, 3)) {
             results.push({
                 word: lowerQuery,
-                meaning: vn,
+                meaningEn: lowerQuery,
+                meaningVi: vn,
                 partOfSpeech: '',
                 example: '',
                 source: 'VN-Dict'
@@ -196,7 +222,7 @@ function fetchLocalEN(query) {
     for (const awlWord of AWL_SUBLIST_1) {
         if (awlWord.startsWith(lowerQuery) || awlWord.includes(lowerQuery)) {
             if (!EN_TO_VN[awlWord]) { // chưa có nghĩa VN
-                results.push({ word: awlWord, isAWL: true });
+                results.push({ word: awlWord, meaningEn: awlWord, meaningVi: '', isAWL: true });
             }
         }
     }
@@ -211,17 +237,25 @@ export async function fetchAllSuggestions(query) {
         const localResults = fetchLocalVN(query);
         allSuggestions.push(...localResults);
         const wikiResults = await fetchWiktionary(query, 'vi');
-        if (wikiResults) allSuggestions.push(...wikiResults);
+        if (wikiResults) {
+            for (const w of wikiResults) {
+                const vnMeanings = EN_TO_VN[w.word.toLowerCase()];
+                if (vnMeanings) {
+                    allSuggestions.push({ ...w, meaningVi: vnMeanings[0] });
+                } else {
+                    allSuggestions.push(w);
+                }
+            }
+        }
     } else {
         const localResults = fetchLocalEN(query);
         allSuggestions.push(...localResults);
         const wikiResults = await fetchWiktionary(query);
         if (wikiResults) {
-            // Merge VN meaning if available (create new objects, don't mutate)
             for (const w of wikiResults) {
                 const vnMeanings = EN_TO_VN[w.word.toLowerCase()];
                 if (vnMeanings) {
-                    allSuggestions.push({ ...w, meaning: vnMeanings[0] + ' | ' + w.meaning });
+                    allSuggestions.push({ ...w, meaningVi: vnMeanings[0] });
                 } else {
                     allSuggestions.push(w);
                 }
@@ -232,7 +266,7 @@ export async function fetchAllSuggestions(query) {
             for (const w of freeDictResults) {
                 const vnMeanings = EN_TO_VN[w.word.toLowerCase()];
                 if (vnMeanings) {
-                    allSuggestions.push({ ...w, meaning: vnMeanings[0] + ' | ' + w.meaning });
+                    allSuggestions.push({ ...w, meaningVi: vnMeanings[0] });
                 } else {
                     allSuggestions.push(w);
                 }
@@ -244,7 +278,7 @@ export async function fetchAllSuggestions(query) {
     const seen = new Set();
     const unique = [];
     for (const s of allSuggestions) {
-        const key = `${s.word}|${s.meaning}`;
+        const key = `${s.word}|${s.meaningEn}|${s.meaningVi}`;
         if (!seen.has(key)) {
             seen.add(key);
             unique.push(s);

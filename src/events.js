@@ -479,7 +479,10 @@ function bindDictModalEvents() {
       }
     },
     onDictSelect: (item) => {
-      insertIntoEditor(item.word, item.meaning);
+      const meaning = item.meaningVi && item.meaningEn
+        ? `${item.meaningVi} | ${item.meaningEn}`
+        : (item.meaningVi || item.meaningEn || '');
+      insertIntoEditor(item.word, meaning);
       ui.closeDictModal();
     }
   };
