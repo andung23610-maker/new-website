@@ -208,9 +208,7 @@ function deleteFolder(id) {
 }
 
 function getFolderTree() {
-  const root = getRootFolder();
-  if (!root) return [];
-
+  // Return top-level folders (children of root, excluding root itself)
   function buildTree(parentId) {
     return folders
       .filter(f => f.parentId === parentId)
@@ -218,7 +216,29 @@ function getFolderTree() {
       .map(f => ({ ...f, children: buildTree(f.id) }));
   }
 
-  return buildTree(root.id);
+  const root = getRootFolder();
+  return root ? buildTree(root.id) : [];
+}
+
+function moveFolder(folderId, newParentId) {
+  const folder = getFolder(folderId);
+  if (!folder || folder.isRoot || folder.id === 'uncategorized') return false;
+
+  // Prevent moving folder into its own descendant
+  function isDescendant(childId, ancestorId) {
+    let current = getFolder(childId);
+    while (current && current.parentId) {
+      if (current.parentId === ancestorId) return true;
+      current = getFolder(current.parentId);
+    }
+    return false;
+  }
+  if (isDescendant(newParentId, folderId)) return false;
+
+  folder.parentId = newParentId;
+  folder.order = Date.now();
+  save();
+  return true;
 }
 
 function getCardsByFolder(folderId) {
@@ -896,6 +916,7 @@ export const state = {
   getCardsByFolder,
   getCardsInFolderTree,
   moveCardsToFolder,
+  moveFolder,
   // Review
   buildReviewQueue,
   getReviewQueue: () => reviewQueue,

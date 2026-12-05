@@ -473,6 +473,33 @@
         </div>
     </div>
 
+    <!-- Move Folder (as parent) Modal -->
+    <div class="move-folder-modal hidden" id="move-folder-modal" role="dialog" aria-modal="true" aria-labelledby="move-folder-modal-title">
+        <div class="move-folder-modal__backdrop"></div>
+        <div class="move-folder-modal__content">
+            <header class="move-folder-modal__header">
+                <div class="move-folder-modal__heading">
+                    <span class="move-folder-modal__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12"/></svg>
+                    </span>
+                    <div>
+                        <h2 id="move-folder-modal-title">Di chuyển thư mục</h2>
+                        <p class="move-folder-modal__info">Chọn thư mục cha mới</p>
+                    </div>
+                </div>
+                <button class="move-folder-modal__close" aria-label="Đóng">&times;</button>
+            </header>
+            <div class="move-folder-modal__body">
+                <p class="move-folder-modal__label">Chọn thư mục đích</p>
+                <div class="move-folder-list" id="move-folder-list-2" role="radiogroup" aria-label="Chọn thư mục đích"></div>
+            </div>
+            <footer class="move-folder-modal__actions">
+                <button type="button" class="btn btn--ghost" id="move-folder-cancel-btn">Hủy</button>
+                <button type="button" class="btn btn--primary" id="move-folder-confirm-btn">Di chuyển</button>
+            </footer>
+        </div>
+    </div>
+
     <script type="module" src="src/main.js"></script>
 </body>
 </html>

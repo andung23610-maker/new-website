@@ -110,7 +110,14 @@ export function initUIElements() {
     moveFolderList: document.getElementById('move-folder-list'),
     moveModalInfo: document.getElementById('move-modal-info'),
     moveCancelBtn: document.getElementById('move-cancel-btn'),
-    moveConfirmBtn: document.getElementById('move-confirm-btn')
+    moveConfirmBtn: document.getElementById('move-confirm-btn'),
+
+    // Move Folder (as parent) Modal
+    moveFolderModal: document.getElementById('move-folder-modal'),
+    moveFolderModalClose: document.querySelector('.move-folder-modal__close'),
+    moveFolderList2: document.getElementById('move-folder-list-2'),
+    moveFolderCancelBtn: document.getElementById('move-folder-cancel-btn'),
+    moveFolderConfirmBtn: document.getElementById('move-folder-confirm-btn')
   };
 }
 
@@ -603,34 +610,19 @@ function formatInterval(minutes) {
 }
 
 // ----- Vocabulary Folder Tree -----
-let currentFolderId = 'root';
-let expandedFolders = new Set(['root']); // default expand root
-
-function ensureRootExpanded(tree) {
-  function markRoot(folders) {
-    folders.forEach(f => {
-      if (f.id === 'root') f.expanded = expandedFolders.has('root');
-      if (f.children) markRoot(f.children);
-    });
-  }
-  markRoot(tree);
-  return tree;
-}
+let currentFolderId = 'uncategorized';
+let expandedFolders = new Set();
+let lastOnSelect = null;
 
 export function renderFolderTree(folders, onSelect) {
   if (!elements.vocabFolderTree) return;
-
-  const rootFolder = state.getRootFolder();
-  const allFolders = rootFolder ? [{ ...rootFolder, children: folders }] : folders;
-  const treeWithExpansion = ensureRootExpanded(allFolders);
+  lastOnSelect = onSelect;
 
   function buildTree(folderList) {
     return folderList.map(folder => {
       const hasChildren = folder.children && folder.children.length > 0;
       const isExpanded = expandedFolders.has(folder.id);
-      const cardCount = folder.id === 'root'
-        ? state.vocabulary.length
-        : state.getCardsInFolderTree ? state.getCardsInFolderTree(folder.id).length : 0;
+      const cardCount = state.getCardsInFolderTree ? state.getCardsInFolderTree(folder.id).length : 0;
 
       let html = `
         <li class="vocab-folder-item" data-folder-id="${folder.id}">
@@ -659,7 +651,7 @@ export function renderFolderTree(folders, onSelect) {
     }).join('');
   }
 
-  elements.vocabFolderTree.innerHTML = buildTree(treeWithExpansion);
+  elements.vocabFolderTree.innerHTML = buildTree(folders);
 
   // Click node -> select folder
   elements.vocabFolderTree.querySelectorAll('.vocab-folder-node').forEach(btn => {
@@ -668,7 +660,7 @@ export function renderFolderTree(folders, onSelect) {
       const folderId = btn.dataset.folderId;
       currentFolderId = folderId;
       onSelect(folderId);
-      renderFolderTree(folders, onSelect); // Re-render to update active state
+      renderFolderTree(folders, onSelect);
     });
   });
 
@@ -682,10 +674,97 @@ export function renderFolderTree(folders, onSelect) {
       renderFolderTree(folders, onSelect);
     });
   });
+
+  // Context menu for folder actions (move, rename, delete)
+  elements.vocabFolderTree.querySelectorAll('.vocab-folder-node').forEach(btn => {
+    btn.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      const folderId = btn.dataset.folderId;
+      showFolderContextMenu(e.clientX, e.clientY, folderId);
+    });
+  });
 }
 
-export function resetFolderTreeExpansion() {
-  expandedFolders = new Set(['root']);
+export function setCurrentFolderId(folderId) {
+  currentFolderId = folderId;
+}
+
+export function getCurrentFolderId() {
+  return currentFolderId;
+}
+
+function showFolderContextMenu(x, y, folderId) {
+  // Remove existing
+  document.querySelectorAll('.folder-context-menu').forEach(m => m.remove());
+
+  const folder = state.getFolder(folderId);
+  const isUncategorized = folderId === 'uncategorized';
+  const isRoot = folder?.isRoot;
+
+  const menu = document.createElement('div');
+  menu.className = 'folder-context-menu';
+  menu.style.cssText = `
+    position: fixed;
+    left: ${x}px;
+    top: ${y}px;
+    z-index: 1000;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    padding: var(--space-1);
+    min-width: 180px;
+  `;
+
+  const items = [];
+  if (!isRoot) {
+    items.push({ label: 'Đổi tên', action: 'rename', disabled: isUncategorized });
+    items.push({ label: 'Di chuyển vào thư mục...', action: 'move', disabled: isUncategorized });
+    items.push({ label: 'Tạo thư mục con', action: 'addChild' });
+    items.push({ type: 'separator' });
+    items.push({ label: 'Xóa thư mục', action: 'delete', disabled: isUncategorized, danger: true });
+  }
+
+  menu.innerHTML = items.map(item => {
+    if (item.type === 'separator') return '<hr style="margin:var(--space-1) 0;border:none;border-top:1px solid var(--border-light)">';
+    return `<button class="folder-context-item${item.disabled ? ' disabled' : ''}${item.danger ? ' danger' : ''}" data-action="${item.action}" style="${item.disabled ? 'opacity:0.5;cursor:not-allowed' : ''}">${item.label}</button>`;
+  }).join('');
+
+  menu.querySelectorAll('.folder-context-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const action = item.dataset.action;
+      menu.remove();
+      if (action === 'rename') openFolderModal(folder, state.getFolderTree());
+      else if (action === 'move') openMoveFolderModal(folderId, state.getFolderTree());
+      else if (action === 'addChild') openFolderModal(null, state.getFolderTree(), folderId);
+      else if (action === 'delete') deleteFolderWithConfirm(folderId);
+    });
+  });
+
+  document.body.appendChild(menu);
+
+  // Close on click outside
+  setTimeout(() => {
+    document.addEventListener('click', function closeMenu(e) {
+      if (!menu.contains(e.target)) {
+        menu.remove();
+        document.removeEventListener('click', closeMenu);
+      }
+    });
+  }, 0);
+}
+
+async function deleteFolderWithConfirm(folderId) {
+  const folder = state.getFolder(folderId);
+  if (!folder || folder.isRoot || folderId === 'uncategorized') return;
+
+  if (confirm(`Xóa thư mục "${folder.name}"? Các từ vựng sẽ chuyển về "Chưa phân loại".`)) {
+    state.deleteFolder(folderId);
+    showToast(`Đã xóa thư mục "${folder.name}"`, 'success');
+    const tree = state.getFolderTree();
+    renderFolderTree(tree, lastOnSelect);
+    updateVocabTableForFolder('uncategorized');
+  }
 }
 
 export function setCurrentFolderTitle(folderId) {
@@ -693,12 +772,10 @@ export function setCurrentFolderTitle(folderId) {
   const folder = state.getFolder(folderId);
   if (folder) {
     elements.vocabCurrentFolderTitle.textContent = folder.name;
-  } else if (folderId === 'root') {
-    elements.vocabCurrentFolderTitle.textContent = 'Tất cả từ vựng';
   }
 }
 
-export function openFolderModal(folder = null, folders = []) {
+export function openFolderModal(folder = null, folders = [], presetParentId = null) {
   if (!elements.folderModal) return;
 
   // Populate parent select
@@ -706,7 +783,9 @@ export function openFolderModal(folder = null, folders = []) {
     function buildOptions(folderList, level = 0) {
       return folderList.map(f => {
         const prefix = '  '.repeat(level);
-        let html = `<option value="${f.id}" ${folder && folder.parentId === f.id ? 'selected' : ''}>${prefix}${escapeHtml(f.name)}</option>`;
+        const label = f.isRoot ? 'Thư mục cấp cao nhất' : f.name;
+        const selected = presetParentId ? presetParentId === f.id : (folder && folder.parentId === f.id);
+        let html = `<option value="${f.id}" ${selected ? 'selected' : ''}>${prefix}${escapeHtml(label)}</option>`;
         if (f.children && f.children.length > 0) {
           html += buildOptions(f.children, level + 1);
         }
@@ -755,7 +834,8 @@ export function bindFolderModal(handlers) {
     elements.folderForm.addEventListener('submit', e => {
       e.preventDefault();
       const name = elements.folderNameInput?.value?.trim();
-      const parentId = elements.folderParentSelect?.value || 'root';
+      const root = state.getRootFolder();
+      const parentId = elements.folderParentSelect?.value || (root ? root.id : 'uncategorized');
       if (name) {
         handlers.onFolderSave(name, parentId);
         closeFolderModal();
@@ -782,18 +862,15 @@ export function openMoveModal(cardIds, folders) {
   if (elements.moveFolderList) {
     function buildList(folderList, level = 0) {
       return folderList.map(f => {
-        const isRoot = f.id === 'root';
-        const cardCount = isRoot
-          ? state.vocabulary.length
-          : state.getCardsInFolderTree ? state.getCardsInFolderTree(f.id).length : 0;
+        const cardCount = state.getCardsInFolderTree ? state.getCardsInFolderTree(f.id).length : 0;
         const indent = level > 0 ? ` style="--indent:${level * 1.5}rem"` : '';
 
         let html = `
-          <label class="move-folder-option${isRoot ? ' is-root' : ''}" data-folder-id="${f.id}"${indent}>
+          <label class="move-folder-option" data-folder-id="${f.id}"${indent}>
             <input type="radio" name="move-folder" value="${f.id}" ${moveSelectedFolderId === f.id ? 'checked' : ''} hidden>
             <span class="move-folder-option__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                ${isRoot ? '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/>' : '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12"/>'}
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12"/>
               </svg>
             </span>
             <span class="move-folder-option__name">${escapeHtml(f.name)}</span>
@@ -807,9 +884,7 @@ export function openMoveModal(cardIds, folders) {
         return html;
       }).join('');
     }
-    const root = state.getRootFolder();
-    const allFolders = root ? [{ ...root, children: folders }] : folders;
-    elements.moveFolderList.innerHTML = buildList(allFolders);
+    elements.moveFolderList.innerHTML = buildList(folders);
   }
 
   // Update info
@@ -867,9 +942,134 @@ export function bindMoveModal(handlers) {
   }
 }
 
+// ----- Move Folder (as parent) Modal -----
+let moveFolderId = null;
+let moveFolderTargetId = null;
+
+export function openMoveFolderModal(folderId, folders) {
+  if (!elements.moveFolderModal) return;
+  moveFolderId = folderId;
+  moveFolderTargetId = null;
+
+  const folder = state.getFolder(folderId);
+  if (!folder) return;
+
+  // Populate folder list with radio cards (exclude self and descendants)
+  if (elements.moveFolderList2) {
+    function buildList(folderList, level = 0) {
+      return folderList.map(f => {
+        if (f.id === folderId) return ''; // Exclude self
+        // Check if f is descendant of folderId
+        function isDescendant(childId, ancestorId) {
+          let current = state.getFolder(childId);
+          while (current && current.parentId) {
+            if (current.parentId === ancestorId) return true;
+            current = state.getFolder(current.parentId);
+          }
+          return false;
+        }
+        if (isDescendant(f.id, folderId)) return ''; // Exclude descendants
+
+        const cardCount = state.getCardsInFolderTree ? state.getCardsInFolderTree(f.id).length : 0;
+        const indent = level > 0 ? ` style="--indent:${level * 1.5}rem"` : '';
+
+        let html = `
+          <label class="move-folder-option" data-folder-id="${f.id}"${indent}>
+            <input type="radio" name="move-folder2" value="${f.id}" ${moveFolderTargetId === f.id ? 'checked' : ''} hidden>
+            <span class="move-folder-option__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12"/>
+              </svg>
+            </span>
+            <span class="move-folder-option__name">${escapeHtml(f.name)}</span>
+            <span class="move-folder-option__count">${cardCount} từ</span>
+            <svg class="move-folder-option__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          </label>
+        `;
+        if (f.children && f.children.length > 0) {
+          html += buildList(f.children, level + 1);
+        }
+        return html;
+      }).join('');
+    }
+    // Add root (top level) option at the beginning
+    const root = state.getRootFolder();
+    let rootHtml = '';
+    if (root) {
+      const cardCount = state.getCardsInFolderTree ? state.getCardsInFolderTree(root.id).length : 0;
+      rootHtml = `
+        <label class="move-folder-option is-root" data-folder-id="${root.id}">
+          <input type="radio" name="move-folder2" value="${root.id}" ${moveFolderTargetId === root.id ? 'checked' : ''} hidden>
+          <span class="move-folder-option__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/>
+            </svg>
+          </span>
+          <span class="move-folder-option__name">Thư mục cấp cao nhất</span>
+          <span class="move-folder-option__count">${cardCount} từ</span>
+          <svg class="move-folder-option__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        </label>
+      `;
+    }
+    elements.moveFolderList2.innerHTML = rootHtml + buildList(folders);
+  }
+
+  // Update title
+  const titleEl = document.getElementById('move-folder-modal-title');
+  if (titleEl) titleEl.textContent = `Di chuyển "${escapeHtml(folder.name)}" vào:`;
+
+  elements.moveFolderModal.classList.remove('hidden');
+  setTimeout(() => elements.moveFolderList2?.querySelector('input')?.focus(), 100);
+}
+
+export function closeMoveFolderModal() {
+  if (elements.moveFolderModal) {
+    elements.moveFolderModal.classList.add('hidden');
+    moveFolderId = null;
+    moveFolderTargetId = null;
+  }
+}
+
+export function bindMoveFolderModal(handlers) {
+  if (elements.moveFolderModalClose) {
+    elements.moveFolderModalClose.addEventListener('click', closeMoveFolderModal);
+  }
+  if (elements.moveFolderModal) {
+    elements.moveFolderModal.addEventListener('click', e => {
+      if (e.target === elements.moveFolderModal) closeMoveFolderModal();
+    });
+  }
+  if (elements.moveFolderCancelBtn) {
+    elements.moveFolderCancelBtn.addEventListener('click', closeMoveFolderModal);
+  }
+
+  // Delegated click on folder options
+  if (elements.moveFolderList2) {
+    elements.moveFolderList2.addEventListener('click', (e) => {
+      const option = e.target.closest('.move-folder-option');
+      if (!option) return;
+      const folderId = option.dataset.folderId;
+      moveFolderTargetId = folderId;
+      elements.moveFolderList2.querySelectorAll('.move-folder-option').forEach(opt => {
+        opt.classList.toggle('selected', opt.dataset.folderId === folderId);
+        opt.querySelector('input').checked = opt.dataset.folderId === folderId;
+      });
+    });
+  }
+
+  if (elements.moveFolderConfirmBtn) {
+    elements.moveFolderConfirmBtn.addEventListener('click', () => {
+      if (moveFolderTargetId && moveFolderId) {
+        handlers.onMoveFolderConfirm(moveFolderId, moveFolderTargetId);
+        closeMoveFolderModal();
+      }
+    });
+  }
+}
+
 export function updateVocabTableForFolder(folderId) {
   let cards;
-  if (folderId === 'root') {
+  if (folderId === 'uncategorized') {
     cards = state.getAllCards();
   } else {
     cards = state.getCardsInFolderTree(folderId);

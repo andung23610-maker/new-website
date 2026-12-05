@@ -434,8 +434,7 @@ function deleteVocab(index) {
 }
 
 // ----- Folder Events -----
-let folderTreeExpanded = new Set();
-let currentFolderId = 'root';
+let currentFolderId = 'uncategorized';
 
 function bindFolderEvents() {
   // Add folder button
@@ -452,15 +451,35 @@ function bindFolderEvents() {
     onFolderSave: (name, parentId) => {
       state.addFolder(name, parentId);
       const tree = state.getFolderTree();
-      ui.renderFolderTree(tree, onFolderSelect, onFolderToggle);
+      ui.renderFolderTree(tree, onFolderSelect);
       ui.showToast(`Đã tạo thư mục "${name}"`, 'success');
+    }
+  });
+
+  // Move folder modal handlers
+  ui.bindMoveFolderModal({
+    onMoveFolderConfirm: (folderId, newParentId) => {
+      const success = state.moveFolder(folderId, newParentId);
+      if (success) {
+        const folder = state.getFolder(folderId);
+        const parent = state.getFolder(newParentId);
+        ui.showToast(`Đã di chuyển "${folder.name}" vào "${parent.name}"`, 'success');
+        const tree = state.getFolderTree();
+        ui.renderFolderTree(tree, onFolderSelect);
+        // If moving current folder, update view
+        if (currentFolderId === folderId) {
+          ui.updateVocabTableForFolder(currentFolderId);
+        }
+      } else {
+        ui.showToast('Không thể di chuyển thư mục (không thể di chuyển vào chính nó hoặc con cháu)', 'warning');
+      }
     }
   });
 
   // Initial folder tree render
   const tree = state.getFolderTree();
-  ui.renderFolderTree(tree, onFolderSelect, onFolderToggle);
-  ui.setCurrentFolderTitle('root');
+  ui.renderFolderTree(tree, onFolderSelect);
+  ui.setCurrentFolderTitle('uncategorized');
 }
 
 function onFolderSelect(folderId) {
@@ -478,13 +497,6 @@ function onFolderSelect(folderId) {
   if (sidebar && window.innerWidth <= 900) {
     sidebar.classList.remove('open');
   }
-}
-
-function onFolderToggle(folderId) {
-  // Now handled entirely in ui.js via expandedFolders Set
-  // This function kept for compatibility but no longer needed
-  const tree = state.getFolderTree();
-  ui.renderFolderTree(tree, onFolderSelect);
 }
 
 function bindStatsEvents() {
@@ -667,7 +679,7 @@ function showViewWrapper(view) {
   if (view === 'vocabulary') {
     ui.renderVocabularyList();
     const tree = state.getFolderTree();
-    ui.renderFolderTree(tree, onFolderSelect, onFolderToggle);
+    ui.renderFolderTree(tree, onFolderSelect);
     ui.setCurrentFolderTitle(currentFolderId);
   }
 }
