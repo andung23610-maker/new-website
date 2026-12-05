@@ -612,6 +612,12 @@ function bindKeyboardShortcuts() {
     // Search: Ctrl/Cmd + K
     if (mod && e.key === 'k') {
       e.preventDefault();
+      const searchBox = document.getElementById('search-box');
+      const searchToggle = document.getElementById('search-toggle');
+      if (searchBox?.classList.contains('search-box--collapsed')) {
+        searchBox.classList.remove('search-box--collapsed');
+        searchToggle?.setAttribute('aria-expanded', 'true');
+      }
       document.getElementById('global-search')?.focus();
     }
 
@@ -643,6 +649,18 @@ function bindKeyboardShortcuts() {
       const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
       ui.applyTheme(newTheme);
       state.updateSettings({ theme: newTheme });
+    }
+
+    // Sidebar collapse: Ctrl/Cmd + B
+    if (mod && e.key === 'b') {
+      e.preventDefault();
+      const shell = document.querySelector('.app-shell');
+      const collapsed = shell?.classList.toggle('sidebar-collapsed');
+      if (collapsed !== undefined) {
+        state.updateSettings({ sidebarCollapsed: collapsed });
+        ui.setSidebarCollapsed(collapsed); // sync button aria-expanded
+        ui.showToast(collapsed ? 'Đã thu gọn thanh bên' : 'Đã mở rộng thanh bên', 'info');
+      }
     }
 
     // Review mode shortcuts (only in flashcards view)

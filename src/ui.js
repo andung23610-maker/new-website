@@ -1291,7 +1291,8 @@ export function bindSidebarCollapse(handler) {
     elements.sidebarCollapseBtn.addEventListener('click', () => {
       const shell = document.querySelector('.app-shell');
       const collapsed = shell?.classList.toggle('sidebar-collapsed');
-      elements.sidebarCollapseBtn?.setAttribute('aria-expanded', String(collapsed));
+      // aria-expanded reflects panel state: true when expanded (not collapsed)
+      elements.sidebarCollapseBtn?.setAttribute('aria-expanded', String(!collapsed));
       if (handler) handler(collapsed);
     });
   }
@@ -1301,16 +1302,18 @@ export function setSidebarCollapsed(collapsed) {
   const shell = document.querySelector('.app-shell');
   if (shell) shell.classList.toggle('sidebar-collapsed', collapsed);
   if (elements.sidebarCollapseBtn) {
-    elements.sidebarCollapseBtn.setAttribute('aria-expanded', String(collapsed));
+    // aria-expanded reflects panel state: true when expanded (not collapsed)
+    elements.sidebarCollapseBtn.setAttribute('aria-expanded', String(!collapsed));
   }
 }
 
 // ----- Search Toggle -----
 export function bindSearchToggle(handler) {
-  if (elements.searchToggle) {
+  if (elements.searchToggle && elements.searchBox) {
     elements.searchToggle.addEventListener('click', () => {
-      const expanded = elements.searchBox?.classList.toggle('search-box--collapsed') === false;
-      elements.searchToggle?.setAttribute('aria-expanded', String(expanded));
+      const isCollapsed = elements.searchBox.classList.toggle('search-box--collapsed');
+      const expanded = !isCollapsed;
+      elements.searchToggle.setAttribute('aria-expanded', String(expanded));
       if (expanded) {
         elements.globalSearch?.focus();
       }
@@ -1322,6 +1325,7 @@ export function bindSearchToggle(handler) {
 // ----- Header Scroll Hide -----
 let lastScrollY = 0;
 let scrollHideEnabled = true;
+const SCROLL_HIDE_THRESHOLD = 60; // px scrolled before header starts hiding
 
 export function initHeaderScrollHide() {
   if (!elements.header) return;
@@ -1336,7 +1340,7 @@ function onScroll() {
   const header = elements.header;
   if (!header) return;
 
-  if (currentScrollY > lastScrollY && currentScrollY > 60) {
+  if (currentScrollY > lastScrollY && currentScrollY > SCROLL_HIDE_THRESHOLD) {
     // Scrolling down - hide header
     header.classList.add('header--hidden');
   } else if (currentScrollY < lastScrollY) {
