@@ -1,5 +1,5 @@
 // Service Worker for offline support
-const CACHE_NAME = 'flashcard-v2-v2';
+const CACHE_NAME = 'flashcard-v2-v3';
 const urlsToCache = [
   '/',
   '/index.html',
