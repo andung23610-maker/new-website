@@ -52,9 +52,6 @@ export async function init() {
   bindDictModalEvents();
   console.log('[events] binding keyboard shortcuts');
   bindKeyboardShortcuts();
-  console.log('[events] binding global events');
-  bindGlobalEvents();
-
   // Initial render
   console.log('[events] initial render');
   ui.updateSidebarStats();
