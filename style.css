@@ -763,7 +763,7 @@ button:active,
 .main-content {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100%;
   min-width: 0;
 }
 
@@ -911,6 +911,7 @@ button:active,
 /* ----- Views ----- */
 .view {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: var(--space-6);
 }
