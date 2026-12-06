@@ -325,18 +325,18 @@
                             <div class="heatmap" id="heatmap" role="img" aria-label="Heatmap năm hiện tại"></div>
                         </section>
                     </div>
-                    <!-- Empty state for stats (no data) -->
-                    <div class="empty-state hidden" id="stats-empty-state" aria-live="polite">
-                        <div class="empty-state__illustration-wrapper" aria-hidden="true"></div>
-                        <h3 class="empty-state__title">Chưa có dữ liệu thống kê</h3>
-                        <p class="empty-state__desc">Bắt đầu ôn tập để xem tiến độ, tỷ lệ nhớ và chuỗi ngày. Dữ liệu sẽ xuất hiện sau lần ôn tập đầu tiên.</p>
-                        <div class="empty-state__actions">
-                            <button class="btn btn--primary" id="stats-empty-cta" aria-label="Bắt đầu ôn tập (Ctrl+3)">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                                <span>Bắt đầu ôn tập</span>
-                            </button>
-                            <span class="empty-state__hint"><kbd>Ctrl+3</kbd> chuyển sang tab Học thẻ</span>
-                        </div>
+                </div>
+                <!-- Empty state for stats (no data) - MUST be outside stats-dashboard so it shows when dashboard is hidden -->
+                <div class="empty-state hidden" id="stats-empty-state" aria-live="polite">
+                    <div class="empty-state__illustration-wrapper" aria-hidden="true"></div>
+                    <h3 class="empty-state__title">Chưa có dữ liệu thống kê</h3>
+                    <p class="empty-state__desc">Bắt đầu ôn tập để xem tiến độ, tỷ lệ nhớ và chuỗi ngày. Dữ liệu sẽ xuất hiện sau lần ôn tập đầu tiên.</p>
+                    <div class="empty-state__actions">
+                        <button class="btn btn--primary" id="stats-empty-cta" aria-label="Bắt đầu ôn tập (Ctrl+3)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            <span>Bắt đầu ôn tập</span>
+                        </button>
+                        <span class="empty-state__hint"><kbd>Ctrl+3</kbd> chuyển sang tab Học thẻ</span>
                     </div>
                 </div>
             </section>
