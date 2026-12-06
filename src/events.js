@@ -57,8 +57,6 @@ export async function init() {
 
   // Initial render
   console.log('[events] initial render');
-  ui.renderEditor();
-  ui.renderPreview();
   ui.updateSidebarStats();
   showViewWrapper('documents');
   console.log('[events] init complete');
@@ -713,9 +711,12 @@ function showViewWrapper(view) {
   ui.showView(view);
 
   // Show skeletons immediately for views with async-like loading feel
+  if (view === 'documents') {
+    ui.renderEditor();
+    ui.renderPreview();
+  }
   if (view === 'stats') {
     ui.showStatsSkeleton();
-    // Small delay to show skeleton, then render
     requestAnimationFrame(() => ui.renderStats());
   }
   if (view === 'settings') ui.renderSettings();
