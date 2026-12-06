@@ -503,7 +503,7 @@ button:active,
   display: grid;
   grid-template-columns: var(--sidebar-width) 1fr;
   grid-template-rows: var(--header-height) 1fr;
-  min-height: 100vh;
+  height: 100vh;
   background: var(--bg-primary);
   transition: grid-template-columns var(--duration-base) var(--ease-out);
 }
