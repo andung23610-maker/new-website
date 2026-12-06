@@ -5,19 +5,19 @@
 
 /* ----- Design Tokens ----- */
 :root {
-  /* Brand - Emerald (Luyện Nói inspired) */
-  --brand-50:  #ecfdf5;
-  --brand-100: #d1fae5;
-  --brand-200: #a7f3d0;
-  --brand-300: #6ee7b7;
-  --brand-400: #34d399;
-  --brand-500: #10b981;
-  --brand-600: #059669;
-  --brand-700: #047857;
-  --brand-800: #065f46;
-  --brand-900: #064e3b;
+  /* Brand - Blue (Scholar's Desk) */
+  --brand-50:  #eff6ff;
+  --brand-100: #dbeafe;
+  --brand-200: #bfdbfe;
+  --brand-300: #93c5fd;
+  --brand-400: #60a5fa;
+  --brand-500: #3b82f6;
+  --brand-600: #2563eb;
+  --brand-700: #1d4ed8;
+  --brand-800: #1e40af;
+  --brand-900: #1e3a8a;
 
-  /* Teal accent */
+  /* Teal accent (kept for variety) */
   --teal-50:   #f0fdfa;
   --teal-100:  #ccfbf1;
   --teal-200:  #99f6e4;
