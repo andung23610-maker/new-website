@@ -647,114 +647,18 @@ button:active,
 .sidebar__mascot svg {
   width: 100%;
   height: 100%;
+  animation: mascotFloat 5s ease-in-out infinite;
 }
 
-/* ===== Neuron Mascot "Spark" Animations ===== */
 @keyframes mascotFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
-}
-@keyframes mascotBlink {
-  0%, 90%, 100% { transform: scaleY(1); }
-  95% { transform: scaleY(0.1); }
-}
-@keyframes mascotSparkPulse {
-  0%, 100% { opacity: 0.4; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.3); }
-}
-@keyframes mascotSparkFloat {
-  0%, 100% { transform: translate(0, 0); opacity: 0.6; }
-  25% { transform: translate(2px, -2px); opacity: 1; }
-  50% { transform: translate(0, -4px); opacity: 0.8; }
-  75% { transform: translate(-2px, -2px); opacity: 1; }
-}
-@keyframes mascotDendritePulse {
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 0.8; }
-}
-@keyframes mascotSynapseFire {
-  0%, 100% { opacity: 0.5; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.5); }
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-2px) rotate(0.5deg); }
+  50% { transform: translateY(0) rotate(0deg); }
+  75% { transform: translateY(-2px) rotate(-0.5deg); }
 }
 
-.sidebar__mascot svg {
-  animation: mascotFloat 4s ease-in-out infinite;
-}
-
-.mascot-dendrites {
-  animation: mascotDendritePulse 3s ease-in-out infinite;
-}
-
-.mascot-axon {
-  animation: mascotDendritePulse 2.5s ease-in-out infinite reverse;
-}
-
-.mascot-soma {
-  animation: mascotFloat 4s ease-in-out infinite;
-  transform-origin: center center;
-}
-
-.mascot-nucleus {
-  animation: mascotFloat 4s ease-in-out infinite;
-  transform-origin: center center;
-}
-
-.mascot-eyes {
-  animation: mascotFloat 4s ease-in-out infinite;
-  transform-origin: center center;
-}
-
-.mascot-pupil {
-  animation: mascotBlink 4s ease-in-out infinite;
-  transform-origin: center center;
-}
-
-.mascot-glint {
-  animation: mascotBlink 4s ease-in-out infinite;
-  transform-origin: center center;
-}
-
-.mascot-mouth {
-  animation: mascotFloat 4s ease-in-out infinite;
-  transform-origin: center center;
-}
-
-.mascot-sparks circle {
-  animation: mascotSparkPulse 2s ease-in-out infinite, mascotSparkFloat 3s ease-in-out infinite;
-  transform-origin: center center;
-}
-
-.mascot-sparks .spark-1 { animation-delay: 0s, 0s; }
-.mascot-sparks .spark-2 { animation-delay: 0.3s, 0.5s; }
-.mascot-sparks .spark-3 { animation-delay: 0.6s, 1s; }
-.mascot-sparks .spark-4 { animation-delay: 0.9s, 1.5s; }
-.mascot-sparks .spark-5 { animation-delay: 1.2s, 2s; }
-.mascot-sparks .spark-6 { animation-delay: 1.5s, 2.5s; }
-
-.mascot-synapses circle {
-  animation: mascotSynapseFire 1.5s ease-in-out infinite;
-  transform-origin: center center;
-}
-.mascot-synapses circle:nth-child(1) { animation-delay: 0s; }
-.mascot-synapses circle:nth-child(2) { animation-delay: 0.2s; }
-.mascot-synapses circle:nth-child(3) { animation-delay: 0.4s; }
-.mascot-synapses circle:nth-child(4) { animation-delay: 0.6s; }
-.mascot-synapses circle:nth-child(5) { animation-delay: 0.8s; }
-.mascot-synapses circle:nth-child(6) { animation-delay: 1s; }
-
-/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .sidebar__mascot svg,
-  .mascot-dendrites,
-  .mascot-axon,
-  .mascot-soma,
-  .mascot-nucleus,
-  .mascot-eyes,
-  .mascot-pupil,
-  .mascot-glint,
-  .mascot-mouth,
-  .mascot-sparks circle,
-  .mascot-synapses circle {
+  .sidebar__mascot svg {
     animation: none !important;
   }
 }
