@@ -506,10 +506,32 @@ button:active,
 .app-shell {
   display: grid;
   grid-template-columns: var(--sidebar-width) 1fr;
-  grid-template-rows: 1fr;
+  grid-template-rows: auto 1fr;
   height: 100vh;
   background: var(--bg-primary);
   transition: grid-template-columns var(--duration-base) var(--ease-out);
+}
+
+/* Explicit grid placement for desktop (prevents auto-placement bugs) */
+.app-shell > .sidebar {
+  grid-column: 1;
+  grid-row: 1 / -1;
+}
+.app-shell > .header {
+  grid-column: 2;
+  grid-row: 1;
+}
+.app-shell > .main-content {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+}
+
+/* Mobile sidebar overlay should not participate in desktop grid */
+@media (min-width: 769px) {
+  .app-shell > .sidebar-overlay {
+    display: none !important;
+  }
 }
 
 /* Collapsed Sidebar */
