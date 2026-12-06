@@ -17,15 +17,15 @@
   --brand-800: #1e40af;
   --brand-900: #1e3a8a;
 
-  /* Teal accent (kept for variety) */
-  --teal-50:   #f0fdfa;
-  --teal-100:  #ccfbf1;
-  --teal-200:  #99f6e4;
-  --teal-300:  #5eead4;
-  --teal-400:  #2dd4bf;
-  --teal-500:  #14b8a6;
-  --teal-600:  #0d9488;
-  --teal-700:  #0f766e;
+  /* Teal accent → mapped to brand blue */
+  --teal-50:   var(--brand-50);
+  --teal-100:  var(--brand-100);
+  --teal-200:  var(--brand-200);
+  --teal-300:  var(--brand-300);
+  --teal-400:  var(--brand-400);
+  --teal-500:  var(--brand-500);
+  --teal-600:  var(--brand-600);
+  --teal-700:  var(--brand-700);
 
   /* Semantic */
   --success-500: #3b82f6;
