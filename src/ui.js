@@ -298,7 +298,15 @@ export function updateSidebarStats() {
 }
 
 // ----- View Management -----
-export function showView(viewName) {
+const viewTitles = {
+  documents: 'Tài liệu',
+  flashcards: 'Học thẻ',
+  stats: 'Thống kê',
+  vocabulary: 'Từ vựng',
+  settings: 'Cài đặt'
+};
+
+function updateViewUI(viewName) {
   // Hide all views
   document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
   document.querySelectorAll('.nav-item').forEach(n => {
@@ -315,15 +323,10 @@ export function showView(viewName) {
     navItem.setAttribute('aria-selected', 'true');
   }
 
-  // Update title
-  const titles = {
-    documents: 'Tài liệu',
-    flashcards: 'Học thẻ',
-    stats: 'Thống kê',
-    vocabulary: 'Từ vựng',
-    settings: 'Cài đặt'
-  };
-  if (elements.viewTitle) elements.viewTitle.textContent = titles[viewName] || viewName;
+  // Update titles (desktop + mobile)
+  const title = viewTitles[viewName] || viewName;
+  if (elements.viewTitle) elements.viewTitle.textContent = title;
+  if (elements.mobileViewTitle) elements.mobileViewTitle.textContent = title;
 
   state.setView(viewName);
 
@@ -332,6 +335,37 @@ export function showView(viewName) {
   elements.sidebarOverlay?.classList.remove('visible');
   elements.menuToggle?.setAttribute('aria-expanded', 'false');
   elements.mobileMenuToggle?.setAttribute('aria-expanded', 'false');
+}
+
+export function switchView(viewName) {
+  updateViewUI(viewName);
+
+  // Trigger view-specific renders
+  if (viewName === 'documents') {
+    renderEditor();
+    renderPreview();
+  } else if (viewName === 'stats') {
+    showStatsSkeleton();
+    requestAnimationFrame(() => renderStats());
+  } else if (viewName === 'settings') {
+    renderSettings();
+  } else if (viewName === 'flashcards') {
+    renderReview();
+  } else if (viewName === 'vocabulary') {
+    showVocabSkeleton();
+    requestAnimationFrame(() => {
+      renderVocabularyList();
+      const tree = state.getFolderTree();
+      renderFolderTree(tree, onFolderSelect);
+      setCurrentFolderTitle(currentFolderId);
+    });
+  }
+  updateScrollContainer();
+}
+
+// Backward compatibility
+export function showView(viewName) {
+  switchView(viewName);
 }
 
 // ----- Editor -----

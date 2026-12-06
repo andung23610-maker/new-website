@@ -11,6 +11,7 @@ let folders = [];
 let settings = {
   theme: 'system',
   sidebarCollapsed: false,
+  lastView: 'documents',
   dailyNewLimit: 20,
   dailyReviewLimit: 100,
   completionSound: true,
@@ -895,10 +896,16 @@ function clearAllData() {
 // ----- View State -----
 function setView(view) {
   currentView = view;
+  settings.lastView = view;
+  save();
 }
 
 function getView() {
   return currentView;
+}
+
+function getLastView() {
+  return settings.lastView || 'documents';
 }
 
 // ----- Initialize -----
@@ -956,6 +963,7 @@ export const state = {
   // View
   setView,
   getView,
+  getLastView,
   // Persistence
   save,
   load

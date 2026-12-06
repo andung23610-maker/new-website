@@ -58,16 +58,17 @@ export async function init() {
   // Initial render
   console.log('[events] initial render');
   ui.updateSidebarStats();
-  showViewWrapper('documents');
+  const lastView = state.getLastView();
+  ui.switchView(lastView);
   console.log('[events] init complete');
 }
 
 function bindSidebarEvents() {
-  // Navigation items
+  // Navigation items (desktop + mobile use same .nav-item)
   document.querySelectorAll('.nav-item').forEach(item => {
     item.addEventListener('click', () => {
       const view = item.dataset.view;
-      showViewWrapper(view);
+      ui.switchView(view);
     });
   });
 
@@ -105,7 +106,7 @@ function bindHeaderEvents() {
     state.markEditorSaved();
     ui.renderEditor();
     ui.renderPreview();
-    showViewWrapper('documents');
+    ui.switchView('documents');
   });
 
   // Global search (basic implementation)
@@ -147,7 +148,7 @@ function bindEmptyStateCTAs() {
       state.markEditorSaved();
       ui.renderEditor();
       ui.renderPreview();
-      showViewWrapper('documents');
+      ui.switchView('documents');
     });
   }
 
@@ -155,7 +156,7 @@ function bindEmptyStateCTAs() {
   const statsEmptyCta = document.getElementById('stats-empty-cta');
   if (statsEmptyCta) {
     statsEmptyCta.addEventListener('click', () => {
-      showViewWrapper('flashcards');
+      ui.switchView('flashcards');
     });
   }
 
@@ -537,11 +538,11 @@ function bindKeyboardShortcuts() {
 
     // View switching: Ctrl/Cmd + 1-5
     if (mod && !e.shiftKey && !e.altKey) {
-      if (e.key === '1') { e.preventDefault(); showViewWrapper('documents'); }
-      if (e.key === '2') { e.preventDefault(); showViewWrapper('flashcards'); }
-      if (e.key === '3') { e.preventDefault(); showViewWrapper('stats'); }
-      if (e.key === '4') { e.preventDefault(); showViewWrapper('settings'); }
-      if (e.key === '5') { e.preventDefault(); showViewWrapper('vocabulary'); }
+      if (e.key === '1') { e.preventDefault(); ui.switchView('documents'); }
+      if (e.key === '2') { e.preventDefault(); ui.switchView('flashcards'); }
+      if (e.key === '3') { e.preventDefault(); ui.switchView('stats'); }
+      if (e.key === '4') { e.preventDefault(); ui.switchView('settings'); }
+      if (e.key === '5') { e.preventDefault(); ui.switchView('vocabulary'); }
     }
 
     // New document: Ctrl/Cmd + N
@@ -551,7 +552,7 @@ function bindKeyboardShortcuts() {
       state.markEditorSaved();
       ui.renderEditor();
       ui.renderPreview();
-      showViewWrapper('documents');
+      ui.switchView('documents');
     }
 
     // Search: Ctrl/Cmd + K
@@ -642,7 +643,7 @@ function bindKeyboardShortcuts() {
       if (e.key === 'Escape') {
         if (isInReviewFocus) {
           e.preventDefault();
-          showViewWrapper('documents'); // or previous view
+          ui.switchView('documents'); // or previous view
         }
         ui.closeDictModal();
         ui.closeFolderModal();
@@ -704,37 +705,6 @@ function setupFocusTrap() {
       }
     }
   });
-}
-
-// Wrapper for showView to add side effects
-function showViewWrapper(view) {
-  ui.showView(view);
-
-  // Show skeletons immediately for views with async-like loading feel
-  if (view === 'documents') {
-    ui.renderEditor();
-    ui.renderPreview();
-  }
-  if (view === 'stats') {
-    ui.showStatsSkeleton();
-    requestAnimationFrame(() => ui.renderStats());
-  }
-  if (view === 'settings') ui.renderSettings();
-  if (view === 'flashcards') ui.renderReview();
-  if (view === 'vocabulary') {
-    ui.showVocabSkeleton();
-    requestAnimationFrame(() => {
-      ui.renderVocabularyList();
-      const tree = state.getFolderTree();
-      ui.renderFolderTree(tree, onFolderSelect);
-      ui.setCurrentFolderTitle(currentFolderId);
-    });
-  }
-  ui.updateScrollContainer();
-}
-
-function bindGlobalEvents() {
-  // Already handled by showViewWrapper
 }
 
 // ----- Editor Helpers -----
