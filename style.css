@@ -502,7 +502,7 @@ button:active,
 .app-shell {
   display: grid;
   grid-template-columns: var(--sidebar-width) 1fr;
-  grid-template-rows: var(--header-height) 1fr;
+  grid-template-rows: 1fr;
   height: 100vh;
   background: var(--bg-primary);
   transition: grid-template-columns var(--duration-base) var(--ease-out);
@@ -545,7 +545,7 @@ button:active,
   border-right: 1px solid var(--border-light);
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100%;
   position: sticky;
   top: 0;
   z-index: 40;
