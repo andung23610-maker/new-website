@@ -4534,6 +4534,7 @@ button:active,
 }
 
 /* Global utility: hide element */
-.hidden {
+.hidden,
+[hidden] {
   display: none !important;
 }
