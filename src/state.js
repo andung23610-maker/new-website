@@ -116,6 +116,7 @@ function addCard(front, back, tags = [], folderId = 'uncategorized') {
   };
   vocabulary.push(card);
   save();
+  buildReviewQueue();
   return card;
 }
 
@@ -124,6 +125,7 @@ function updateCard(id, updates) {
   if (idx >= 0) {
     vocabulary[idx] = { ...vocabulary[idx], ...updates };
     save();
+    buildReviewQueue();
     return vocabulary[idx];
   }
   return null;
@@ -134,6 +136,7 @@ function deleteCard(id) {
   if (idx >= 0) {
     vocabulary.splice(idx, 1);
     save();
+    buildReviewQueue();
     return true;
   }
   return false;
@@ -787,6 +790,7 @@ function importData(jsonStr) {
       if (data.settings) settings = { ...settings, ...data.settings };
       if (data.stats) stats = { ...stats, ...data.stats };
       save();
+      buildReviewQueue();
       return { success: true, added };
     }
     return { success: false, error: 'Invalid format' };
@@ -850,6 +854,7 @@ function importCSV(csvStr) {
     }
 
     save();
+    buildReviewQueue();
     return { success: true, added };
   } catch (e) {
     return { success: false, error: e.message };

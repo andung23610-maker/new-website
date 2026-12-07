@@ -4532,3 +4532,8 @@ button:active,
   .review-card-word { font-size: var(--text-3xl); }
   .review-card-meaning { font-size: var(--text-xl); }
 }
+
+/* Global utility: hide element */
+.hidden {
+  display: none !important;
+}

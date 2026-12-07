@@ -295,6 +295,7 @@ export function updateSidebarStats() {
   const stats = state.getStats();
   if (elements.statDue) elements.statDue.textContent = state.getDueCards().length;
   if (elements.statLearned) elements.statLearned.textContent = stats.learnedCards;
+  if (elements.statTotalCards) elements.statTotalCards.textContent = stats.totalCards;
 }
 
 // ----- View Management -----
