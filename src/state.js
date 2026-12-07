@@ -297,8 +297,10 @@ function getNewCards(limit) {
 
 function getReviewQueue() {
   const dueCards = getDueCards();
-  const newCards = getNewCards(settings.dailyNewLimit - dueCards.length);
-  return [...dueCards, ...newCards].sort((a, b) => a.dueDate - b.dueDate);
+  // Exclude new cards from dueCards to avoid duplicates
+  const dueNonNew = dueCards.filter(c => c.repetitions > 0);
+  const newCards = getNewCards(settings.dailyNewLimit - dueNonNew.length);
+  return [...dueNonNew, ...newCards].sort((a, b) => a.dueDate - b.dueDate);
 }
 
 function buildReviewQueue(filter = 'all') {
